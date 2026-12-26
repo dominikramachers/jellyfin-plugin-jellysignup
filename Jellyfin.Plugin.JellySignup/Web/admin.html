@@ -18,22 +18,29 @@
                 .js-tab.active { opacity: 1; font-weight: 600; border-bottom-color: var(--theme-primary-color, #00a4dc); }
                 .js section[hidden] { display: none; }
                 .js-card { background: rgba(128,128,128,.12); border-radius: 10px; padding: 1em 1.2em; margin-bottom: 1.2em; }
-                .js-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14em, 1fr)); gap: .9em; align-items: end; }
+                .js-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14em, 1fr)); gap: .9em; align-items: end; margin-bottom: .9em; }
                 .js label { display: block; font-size: .85em; opacity: .85; }
-                .js input:not([type=checkbox]), .js select { display: block; width: 100%; box-sizing: border-box; margin-top: .25em; padding: .5em .6em; border: 1px solid rgba(128,128,128,.4); border-radius: 6px; background: rgba(128,128,128,.15); color: inherit; font: inherit; }
+                .js label.js-check { display: flex; gap: .5em; align-items: center; margin: .4em 0; }
+                .js input:not([type=checkbox]), .js select, .js textarea { display: block; width: 100%; box-sizing: border-box; margin-top: .25em; padding: .5em .6em; border: 1px solid rgba(128,128,128,.4); border-radius: 6px; background: rgba(128,128,128,.15); color: inherit; font: inherit; }
+                .js td select { min-width: 9em; margin: 0 0 .4em; }
                 .js select option { background: #222; color: #eee; }
-                .js-btn { background: rgba(128,128,128,.25); color: inherit; border: 0; border-radius: 6px; padding: .6em 1.1em; font: inherit; cursor: pointer; }
+                .js-btn { background: rgba(128,128,128,.25); color: inherit; border: 0; border-radius: 6px; padding: .6em 1.1em; font: inherit; cursor: pointer; margin: 0 .4em .3em 0; }
+                .js-btn:disabled { opacity: .5; }
                 .js-primary { background: var(--theme-primary-color, #00a4dc); color: #fff; font-weight: 600; }
-                .js-actions { display: flex; gap: .6em; flex-wrap: wrap; margin-top: 1em; }
+                .js-link { background: none; border: 0; color: inherit; text-decoration: underline; padding: 0; margin: 0 .8em 0 0; font: inherit; cursor: pointer; opacity: .85; }
+                .js-actions { display: flex; gap: .2em; flex-wrap: wrap; margin-top: .6em; }
                 .js-scroll { overflow-x: auto; }
                 .js table { width: 100%; border-collapse: collapse; }
                 .js th, .js td { text-align: left; padding: .55em .8em; border-bottom: 1px solid rgba(128,128,128,.2); vertical-align: top; }
                 .js-code { font-family: monospace; word-break: break-all; user-select: all; }
+                .js-step { display: block; white-space: nowrap; font-size: .85em; }
+                .js-step.ok { color: #66bb6a; } .js-step.error { color: #ef5350; white-space: normal; } .js-step.open { opacity: .7; }
+                .js-hint { font-size: .8em; opacity: .7; margin: .2em 0 .8em; }
             </style>
 
             <div class="js">
                 <h1>Registrierung</h1>
-                <div id="jsMsg" class="js-msg"></div>
+                <div id="jsMsg" class="js-msg" role="status"></div>
                 <nav class="js-tabs" id="jsTabs">
                     <button type="button" class="js-tab active" data-tab="requests">Anfragen</button>
                     <button type="button" class="js-tab" data-tab="settings">Einstellungen</button>
@@ -41,9 +48,17 @@
 
                 <section id="pnl-requests">
                     <div class="js-card js-scroll">
+                        <h3>Offen</h3>
                         <table>
-                            <thead><tr><th>Benutzername</th><th>E-Mail</th><th>Name / Nachricht</th><th>Status</th><th>Angefragt</th><th></th></tr></thead>
-                            <tbody id="jsRequests"></tbody>
+                            <thead><tr><th>Benutzername</th><th>E-Mail</th><th>Name / Nachricht</th><th>Angefragt</th><th>Profil und Entscheidung</th></tr></thead>
+                            <tbody id="jsOpen"></tbody>
+                        </table>
+                    </div>
+                    <div class="js-card js-scroll">
+                        <h3>Verlauf</h3>
+                        <table>
+                            <thead><tr><th>Benutzername</th><th>E-Mail</th><th>Status</th><th>Schritte</th><th></th></tr></thead>
+                            <tbody id="jsDone"></tbody>
                         </table>
                     </div>
                     <button type="button" class="js-btn" id="jsReload">Aktualisieren</button>
@@ -56,6 +71,7 @@
                             <label>Notiz<input id="iNote" type="text" maxlength="100"></label>
                             <label>Gültig (Tage)<input id="iDays" type="number" min="1" max="365" value="14"></label>
                             <label>Nutzungen<input id="iUses" type="number" min="1" max="25" value="1"></label>
+                            <label>Profil<select id="iProfile"></select></label>
                         </div>
                         <div class="js-actions"><button type="button" class="js-btn js-primary" id="iCreate">Code erstellen</button></div>
                         <p id="iNew" class="js-code"></p>
@@ -68,19 +84,62 @@
                     </div>
 
                     <div class="js-card">
+                        <h3>Rechte-Profile</h3>
+                        <div class="js-scroll">
+                            <table>
+                                <thead><tr><th>Name</th><th>Vorlage</th><th>Seerr</th><th>Beitrag</th><th></th></tr></thead>
+                                <tbody id="jsProfiles"></tbody>
+                            </table>
+                        </div>
+                        <input id="pId" type="hidden">
+                        <div class="js-grid" style="margin-top:1em">
+                            <label>Name<input id="pName" type="text" maxlength="60"></label>
+                            <label>Vorlage-Nutzer in Jellyfin<select id="pTemplate"></select></label>
+                        </div>
+                        <p class="js-hint">Vom Vorlage-Nutzer werden Bibliotheken, Downloads, Transcoding, Live-TV und Limits kopiert, nie Admin- oder Löschrechte.</p>
+                        <label class="js-check"><input id="pCustom" type="checkbox"> Eigene Seerr-Rechte (sonst Seerr-Standard)</label>
+                        <div id="pPerms">
+                            <label class="js-check"><input type="checkbox" data-perm="32"> Anfragen stellen</label>
+                            <label class="js-check"><input type="checkbox" data-perm="128"> Automatisch genehmigen</label>
+                            <label class="js-check"><input type="checkbox" data-perm="1024"> 4K anfragen</label>
+                            <label class="js-check"><input type="checkbox" data-perm="8192"> Erweiterte Anfrage-Optionen</label>
+                        </div>
+                        <div class="js-grid">
+                            <label>Film-Kontingent (0 = Standard)<input id="pMovie" type="number" min="0" value="0"></label>
+                            <label>… je Tage<input id="pMovieDays" type="number" min="1" value="7"></label>
+                            <label>Serien-Kontingent (0 = Standard)<input id="pTv" type="number" min="0" value="0"></label>
+                            <label>… je Tage<input id="pTvDays" type="number" min="1" value="7"></label>
+                        </div>
+                        <label class="js-check"><input id="pPay" type="checkbox"> Im Zahlungsstatus anlegen</label>
+                        <div class="js-grid">
+                            <label>Monatsbeitrag (Euro)<input id="pAmount" type="number" min="0" step="0.01" value="0"></label>
+                            <label>Fällig am (Tag)<input id="pDue" type="number" min="1" max="31" value="1"></label>
+                        </div>
+                        <label class="js-check"><input id="pExempt" type="checkbox"> Vom Beitrag befreit</label>
+                        <div class="js-actions">
+                            <button type="button" class="js-btn js-primary" id="pSave">Profil speichern</button>
+                            <button type="button" class="js-btn" id="pNew">Neues Profil</button>
+                        </div>
+                    </div>
+
+                    <div class="js-card">
                         <h3>Allgemein</h3>
-                        <label><input id="sEnabled" type="checkbox"> Registrierung aktiv (zeigt "Konto erstellen" auf der Anmeldeseite)</label>
+                        <label class="js-check"><input id="sEnabled" type="checkbox"> Registrierung aktiv (zeigt "Konto erstellen" auf der Anmeldeseite)</label>
+                        <label class="js-check"><input id="sReset" type="checkbox"> "Passwort vergessen?" per E-Mail anbieten</label>
                         <div class="js-grid" style="margin-top:.9em">
                             <label>Öffentliche Adresse (https://…)<input id="sPublicUrl" type="text"></label>
                             <label>Name des Servers in E-Mails<input id="sName" type="text"></label>
+                            <label>Offene Anfragen höchstens<input id="sMax" type="number" min="1" max="500"></label>
                         </div>
+                        <label>Datenschutzhinweis im Formular (leer = Standardtext)<textarea id="sPrivacy" rows="2"></textarea></label>
                     </div>
 
                     <div class="js-card">
                         <h3>Seerr</h3>
                         <div class="js-grid">
-                            <label>Adresse (z. B. http://127.0.0.1:5055)<input id="sSeerrUrl" type="text"></label>
+                            <label>Adresse für das Plugin (z. B. http://127.0.0.1:5055)<input id="sSeerrUrl" type="text"></label>
                             <label>API-Schlüssel<input id="sSeerrKey" type="password" autocomplete="new-password"></label>
+                            <label>Adresse für die Nutzer (Willkommensmail)<input id="sSeerrPublic" type="text"></label>
                         </div>
                     </div>
 
@@ -95,17 +154,31 @@
                             <label>Absenderadresse<input id="sFrom" type="text"></label>
                             <label>Absendername<input id="sSender" type="text"></label>
                         </div>
-                        <div class="js-actions">
-                            <button type="button" class="js-btn js-primary" id="sSave">Alle Einstellungen speichern</button>
-                            <button type="button" class="js-btn" id="sImport">Aus Seerr übernehmen</button>
-                        </div>
+                        <div class="js-actions"><button type="button" class="js-btn" id="sImport">Aus Seerr übernehmen</button></div>
                         <div class="js-grid" style="margin-top:.9em">
                             <label>Testmail an<input id="sTestTo" type="text"></label>
                             <div><button type="button" class="js-btn" id="sTest">Testmail senden</button></div>
                         </div>
+                        <label>Willkommensmail<textarea id="sWelcome" rows="9"></textarea></label>
+                        <p class="js-hint">Platzhalter: {name} {username} {server} {jellyfin} {seerr} {reset}</p>
                     </div>
 
                     <div class="js-card">
+                        <h3>Benachrichtigung der Admins</h3>
+                        <p class="js-hint">Zahl-Badge, Popup und Aktivitätsprotokoll sind immer an. Push und E-Mail höchstens alle 10 Minuten.</p>
+                        <label class="js-check"><input id="sPush" type="checkbox"> Push über Webhook (z. B. Home Assistant)</label>
+                        <label>Webhook-Adresse<input id="sHook" type="password" autocomplete="new-password"></label>
+                        <label class="js-check"><input id="sNotifyMail" type="checkbox"> E-Mail an die Admins</label>
+                        <label>Empfänger (mit Komma getrennt)<input id="sAdmins" type="text"></label>
+                        <div class="js-actions">
+                            <button type="button" class="js-btn" id="sTestPush">Test-Push</button>
+                            <button type="button" class="js-btn" id="sTestAdmin">Test-Mail an Admins</button>
+                        </div>
+                    </div>
+
+                    <div class="js-actions"><button type="button" class="js-btn js-primary" id="sSave">Alle Einstellungen speichern</button></div>
+
+                    <div class="js-card" style="margin-top:1.2em">
                         <h3>Diagnose</h3>
                         <p>Jellyfin sieht dich mit der Adresse <b id="dIp"></b>. Steht dort 127.0.0.1, fehlt der bekannte Proxy unter Netzwerk, und die Limits je Besucher greifen nicht richtig.</p>
                         <button type="button" class="js-btn" id="dHash">Passwort-Test ausführen</button>
@@ -118,48 +191,142 @@
     <script type="text/javascript">
         (function () {
             var page = document.querySelector('#JellySignupPage');
+            var profiles = [], users = [];
             function $(id) { return page.querySelector('#' + id); }
             function g(o, k) { var v = o[k]; return v !== undefined ? v : o[k.charAt(0).toLowerCase() + k.slice(1)]; }
             function msg(text, ok) { $('jsMsg').textContent = text || ''; $('jsMsg').className = 'js-msg ' + (ok ? 'ok' : 'err'); }
-            function api(method, path, body) {
+            function call(method, url, body) {
                 var h = { 'Authorization': 'MediaBrowser Token="' + ApiClient.accessToken() + '"' };
                 if (body !== undefined) { h['Content-Type'] = 'application/json'; }
-                return fetch(ApiClient.getUrl('JellySignup/Admin/' + path), { method: method, headers: h, body: body === undefined ? undefined : JSON.stringify(body) })
+                return fetch(ApiClient.getUrl(url), { method: method, headers: h, body: body === undefined ? undefined : JSON.stringify(body) })
                     .then(function (r) {
                         if (!r.ok) { throw new Error(r.status + ' ' + r.statusText); }
                         return r.status === 204 ? null : r.json();
                     });
             }
+            function api(method, path, body) { return call(method, 'JellySignup/Admin/' + path, body); }
             function fail(e) { msg('Fehler: ' + (e.message || e), false); }
             function reply(r) { msg(g(r, 'Message'), g(r, 'Success')); return r; }
             // Fremde Eingaben ausschließlich als Text ausgeben.
-            function cell(tr, text) { var td = document.createElement('td'); td.textContent = text || ''; tr.appendChild(td); return td; }
-            function button(td, label, action) {
-                var b = document.createElement('button');
-                b.type = 'button'; b.className = 'js-btn'; b.textContent = label;
-                b.addEventListener('click', action);
-                td.appendChild(b);
+            function el(tag, text, cls) { var e = document.createElement(tag); if (text !== undefined) { e.textContent = text; } if (cls) { e.className = cls; } return e; }
+            function cell(tr, text) { var td = el('td', text || ''); tr.appendChild(td); return td; }
+            function button(parent, label, action, cls) {
+                var b = el('button', label, cls || 'js-btn');
+                b.type = 'button';
+                b.addEventListener('click', function () { action(b); });
+                parent.appendChild(b);
+                return b;
             }
+            function option(select, value, label) { var o = el('option', label); o.value = value; select.appendChild(o); }
             function date(v) { return v ? new Date(v).toLocaleDateString('de-DE') : ''; }
-            function empty(body, cols, text) { var tr = document.createElement('tr'); cell(tr, text).colSpan = cols; body.appendChild(tr); }
+            function empty(body, cols, text) { var tr = el('tr'); cell(tr, text).colSpan = cols; body.appendChild(tr); }
+            function fillProfiles(select, selected) {
+                select.textContent = '';
+                option(select, '', 'ohne Profil (Jellyfin-Standard)');
+                profiles.forEach(function (p) { option(select, g(p, 'Id'), g(p, 'Name')); });
+                select.value = selected || '';
+            }
+            function changed() { window.dispatchEvent(new Event('jellysignup:changed')); }
+
+            // Zahlungsstatus: über die vorhandene Schnittstelle des anderen Plugins anlegen.
+            function payment(r) {
+                var profile = profiles.find(function (p) { return g(p, 'Id') === g(r, 'ProfileId'); });
+                var steps = g(r, 'Steps') || {};
+                if (!profile || !g(profile, 'PaymentEnabled') || !g(r, 'UserId') || (steps.payment && g(steps.payment, 'State') === 'ok')) { return Promise.resolve(); }
+                var now = new Date();
+                var plan = {
+                    Amount: g(profile, 'PaymentAmount'), DueDay: g(profile, 'PaymentDueDay'), Exempt: g(profile, 'PaymentExempt'),
+                    StartMonth: now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0'), Note: 'JellySignup'
+                };
+                return call('PUT', 'PaymentTracker/Members/' + g(r, 'UserId'), plan)
+                    .then(function () { return { Success: true }; })
+                    .catch(function (e) { return { Success: false, Message: 'Zahlungsstatus: ' + e.message }; })
+                    .then(function (result) { return api('POST', 'Requests/' + g(r, 'Id') + '/PaymentStep', result); });
+            }
+            function paymentFor(id) {
+                return api('GET', 'Requests').then(function (list) {
+                    var r = list.find(function (x) { return g(x, 'Id') === id; });
+                    return r ? payment(r) : null;
+                });
+            }
+
+            function openRow(r) {
+                var tr = el('tr'), id = g(r, 'Id');
+                cell(tr, g(r, 'Username'));
+                cell(tr, g(r, 'Email'));
+                cell(tr, [g(r, 'DisplayName'), g(r, 'Message')].filter(Boolean).join(' – '));
+                cell(tr, date(g(r, 'CreatedUtc')));
+                var td = cell(tr, ''), select = el('select');
+                if (g(r, 'Status') !== 'pending') {
+                    td.textContent = g(r, 'Status') === 'approving' ? 'wird angelegt …' : 'E-Mail noch unbestätigt';
+                    button(td, 'Löschen', function () { remove(r); }, 'js-link');
+                    return tr;
+                }
+                fillProfiles(select, g(r, 'ProfileId'));
+                td.appendChild(select);
+                td.appendChild(el('br'));
+                button(td, 'Genehmigen', function (b) {
+                    b.disabled = true;
+                    msg('Wird angelegt …', true);
+                    var answer;
+                    api('POST', 'Requests/' + id + '/Approve', { ProfileId: select.value || null })
+                        .then(function (a) { answer = a; return paymentFor(id); })
+                        .then(function () { reply(answer); changed(); return loadRequests(); })
+                        .catch(fail);
+                }, 'js-btn js-primary');
+                button(td, 'Ablehnen', function () {
+                    var reason = window.prompt('Begründung (optional, geht per E-Mail an die Person):', '');
+                    if (reason === null) { return; }
+                    api('POST', 'Requests/' + id + '/Reject', { Reason: reason, Notify: true })
+                        .then(function (a) { reply(a); changed(); return loadRequests(); }).catch(fail);
+                });
+                return tr;
+            }
+
+            function remove(r) {
+                if (!window.confirm('Eintrag von "' + g(r, 'Username') + '" löschen? Das Jellyfin-Konto bleibt unberührt.')) { return; }
+                api('DELETE', 'Requests/' + g(r, 'Id')).then(function () { changed(); return loadRequests(); }).catch(fail);
+            }
+
+            var STEP = { jellyfin: 'Jellyfin', seerr: 'Seerr', payment: 'Zahlungsstatus', mail: 'Mail' };
+            function doneRow(r) {
+                var tr = el('tr'), approved = g(r, 'Status') === 'approved', again = false;
+                cell(tr, g(r, 'Username'));
+                cell(tr, g(r, 'Email'));
+                cell(tr, (approved ? 'genehmigt ' : 'abgelehnt ') + date(g(r, 'DecidedUtc')) + (g(r, 'Reason') ? ': ' + g(r, 'Reason') : ''));
+                var td = cell(tr, ''), steps = g(r, 'Steps') || {};
+                Object.keys(STEP).forEach(function (key) {
+                    var s = steps[key];
+                    if (!s) { return; }
+                    var state = g(s, 'State');
+                    if (state !== 'ok') { again = true; }
+                    var mark = state === 'ok' ? '✓' : state === 'error' ? '✗' : '…';
+                    td.appendChild(el('span', STEP[key] + ' ' + mark + (g(s, 'Message') ? ' ' + g(s, 'Message') : ''), 'js-step ' + state));
+                });
+                var actions = cell(tr, '');
+                if (approved && again) {
+                    button(actions, 'Wiederholen', function (b) {
+                        b.disabled = true;
+                        var answer;
+                        api('POST', 'Requests/' + g(r, 'Id') + '/Retry')
+                            .then(function (a) { answer = a; return paymentFor(g(r, 'Id')); })
+                            .then(function () { reply(answer); return loadRequests(); }).catch(fail);
+                    });
+                }
+                button(actions, 'Löschen', function () { remove(r); }, 'js-link');
+                return tr;
+            }
 
             function loadRequests() {
                 return api('GET', 'Requests').then(function (list) {
-                    var body = $('jsRequests'); body.textContent = '';
-                    if (!list.length) { empty(body, 6, 'Keine Anfragen.'); }
+                    var open = $('jsOpen'), done = $('jsDone');
+                    open.textContent = ''; done.textContent = '';
                     list.forEach(function (r) {
-                        var tr = document.createElement('tr');
-                        cell(tr, g(r, 'Username'));
-                        cell(tr, g(r, 'Email'));
-                        cell(tr, [g(r, 'DisplayName'), g(r, 'Message')].filter(Boolean).join(' – '));
-                        cell(tr, g(r, 'Status') === 'pending' ? 'wartet auf Genehmigung' : 'E-Mail unbestätigt');
-                        cell(tr, date(g(r, 'CreatedUtc')));
-                        button(cell(tr, ''), 'Löschen', function () {
-                            if (!window.confirm('Anfrage von "' + g(r, 'Username') + '" löschen?')) { return; }
-                            api('DELETE', 'Requests/' + g(r, 'Id')).then(loadRequests).catch(fail);
-                        });
-                        body.appendChild(tr);
+                        var status = g(r, 'Status');
+                        if (status === 'approved' || status === 'rejected') { done.appendChild(doneRow(r)); } else { open.appendChild(openRow(r)); }
                     });
+                    if (!open.children.length) { empty(open, 5, 'Keine offenen Anfragen.'); }
+                    if (!done.children.length) { empty(done, 5, 'Noch nichts entschieden.'); }
                 }).catch(fail);
             }
 
@@ -168,35 +335,98 @@
                     var body = $('jsInvites'); body.textContent = '';
                     if (!list.length) { empty(body, 5, 'Noch keine Codes.'); }
                     list.forEach(function (i) {
-                        var tr = document.createElement('tr');
+                        var tr = el('tr');
                         cell(tr, g(i, 'Hint'));
                         cell(tr, g(i, 'Note'));
                         cell(tr, date(g(i, 'ExpiresUtc')));
                         cell(tr, g(i, 'Uses') + ' / ' + g(i, 'MaxUses'));
                         var td = cell(tr, g(i, 'Revoked') ? 'widerrufen' : '');
                         if (!g(i, 'Revoked')) {
-                            button(td, 'Widerrufen', function () { api('POST', 'Invites/' + g(i, 'Id') + '/Revoke').then(loadInvites).catch(fail); });
+                            button(td, 'Widerrufen', function () { api('POST', 'Invites/' + g(i, 'Id') + '/Revoke').then(loadInvites).catch(fail); }, 'js-link');
                         }
                         body.appendChild(tr);
                     });
                 }).catch(fail);
             }
 
-            var FIELDS = { sPublicUrl: 'PublicUrl', sName: 'ServerDisplayName', sSeerrUrl: 'SeerrUrl', sHost: 'SmtpHost', sPort: 'SmtpPort', sSecurity: 'SmtpSecurity', sUser: 'SmtpUser', sFrom: 'SmtpFrom', sSender: 'SmtpSenderName' };
+            var PROFILE_FIELDS = { pName: 'Name', pTemplate: 'TemplateUserId', pMovie: 'MovieQuotaLimit', pMovieDays: 'MovieQuotaDays', pTv: 'TvQuotaLimit', pTvDays: 'TvQuotaDays', pAmount: 'PaymentAmount', pDue: 'PaymentDueDay' };
+            function editProfile(p) {
+                var defaults = { MovieQuotaLimit: 0, MovieQuotaDays: 7, TvQuotaLimit: 0, TvQuotaDays: 7, PaymentAmount: 0, PaymentDueDay: 1 };
+                $('pId').value = p ? g(p, 'Id') : '';
+                Object.keys(PROFILE_FIELDS).forEach(function (id) {
+                    var key = PROFILE_FIELDS[id], v = p ? g(p, key) : defaults[key];
+                    $(id).value = v === null || v === undefined ? '' : v;
+                });
+                $('pCustom').checked = !!(p && g(p, 'SeerrCustom'));
+                $('pPay').checked = !!(p && g(p, 'PaymentEnabled'));
+                $('pExempt').checked = !!(p && g(p, 'PaymentExempt'));
+                var mask = p && g(p, 'SeerrCustom') ? g(p, 'SeerrPermissions') : 32;
+                page.querySelectorAll('[data-perm]').forEach(function (c) { c.checked = (mask & Number(c.getAttribute('data-perm'))) !== 0; });
+                $('pPerms').hidden = !$('pCustom').checked;
+            }
+            function saveProfile() {
+                var p = { SeerrCustom: $('pCustom').checked, PaymentEnabled: $('pPay').checked, PaymentExempt: $('pExempt').checked, SeerrPermissions: 0 };
+                if ($('pId').value) { p.Id = $('pId').value; }
+                p.Name = $('pName').value;
+                p.TemplateUserId = $('pTemplate').value || null;
+                ['pMovie', 'pMovieDays', 'pTv', 'pTvDays', 'pDue'].forEach(function (id) { p[PROFILE_FIELDS[id]] = parseInt($(id).value, 10) || 0; });
+                p.PaymentAmount = parseFloat($('pAmount').value) || 0;
+                page.querySelectorAll('[data-perm]').forEach(function (c) { if (c.checked) { p.SeerrPermissions |= Number(c.getAttribute('data-perm')); } });
+                api('POST', 'Profiles', p).then(reply).then(function (a) { if (g(a, 'Success')) { editProfile(null); return loadProfiles(); } }).catch(fail);
+            }
+            function loadProfiles() {
+                return Promise.all([api('GET', 'Profiles'), api('GET', 'Users')]).then(function (result) {
+                    profiles = result[0]; users = result[1];
+                    var select = $('pTemplate'), current = select.value;
+                    select.textContent = '';
+                    option(select, '', 'keiner (Jellyfin-Standard)');
+                    users.forEach(function (u) { option(select, g(u, 'Id'), g(u, 'Name')); });
+                    select.value = current;
+                    fillProfiles($('iProfile'), $('iProfile').value);
+                    var body = $('jsProfiles'); body.textContent = '';
+                    if (!profiles.length) { empty(body, 5, 'Noch keine Profile.'); }
+                    profiles.forEach(function (p) {
+                        var tr = el('tr');
+                        var template = users.find(function (u) { return g(u, 'Id') === g(p, 'TemplateUserId'); });
+                        cell(tr, g(p, 'Name'));
+                        cell(tr, template ? g(template, 'Name') : '–');
+                        cell(tr, g(p, 'SeerrCustom') ? 'eigene Rechte' : 'Standard');
+                        cell(tr, !g(p, 'PaymentEnabled') ? '–' : g(p, 'PaymentExempt') ? 'befreit' : Number(g(p, 'PaymentAmount')).toFixed(2) + ' €');
+                        var td = cell(tr, '');
+                        button(td, 'Bearbeiten', function () { editProfile(p); }, 'js-link');
+                        button(td, 'Löschen', function () {
+                            if (!window.confirm('Profil "' + g(p, 'Name') + '" löschen?')) { return; }
+                            api('DELETE', 'Profiles/' + g(p, 'Id')).then(loadProfiles).catch(fail);
+                        }, 'js-link');
+                        body.appendChild(tr);
+                    });
+                }).catch(fail);
+            }
+
+            var TEXT = { sPublicUrl: 'PublicUrl', sName: 'ServerDisplayName', sMax: 'MaxOpenRequests', sPrivacy: 'PrivacyNote', sSeerrUrl: 'SeerrUrl', sSeerrPublic: 'SeerrPublicUrl', sHost: 'SmtpHost', sPort: 'SmtpPort', sSecurity: 'SmtpSecurity', sUser: 'SmtpUser', sFrom: 'SmtpFrom', sSender: 'SmtpSenderName', sWelcome: 'WelcomeText', sAdmins: 'AdminEmails' };
+            var CHECK = { sEnabled: 'Enabled', sReset: 'ResetEnabled', sPush: 'NotifyPush', sNotifyMail: 'NotifyEmail' };
+            var SECRET = { sSeerrKey: ['SeerrApiKey', 'HasSeerrApiKey'], sPass: ['SmtpPassword', 'HasSmtpPassword'], sHook: ['WebhookUrl', 'HasWebhookUrl'] };
             function loadSettings() {
                 return api('GET', 'Settings').then(function (s) {
-                    Object.keys(FIELDS).forEach(function (id) { $(id).value = g(s, FIELDS[id]) || ''; });
-                    $('sEnabled').checked = !!g(s, 'Enabled');
-                    $('sPass').value = ''; $('sSeerrKey').value = '';
-                    $('sPass').placeholder = g(s, 'HasSmtpPassword') ? 'gespeichert' : '';
-                    $('sSeerrKey').placeholder = g(s, 'HasSeerrApiKey') ? 'gespeichert' : '';
+                    Object.keys(TEXT).forEach(function (id) { $(id).value = g(s, TEXT[id]) || ''; });
+                    Object.keys(CHECK).forEach(function (id) { $(id).checked = !!g(s, CHECK[id]); });
+                    Object.keys(SECRET).forEach(function (id) { $(id).value = ''; $(id).placeholder = g(s, SECRET[id][1]) ? 'gespeichert' : ''; });
                 }).catch(fail);
             }
             function save() {
-                var data = { Enabled: $('sEnabled').checked, SmtpPassword: $('sPass').value, SeerrApiKey: $('sSeerrKey').value };
-                Object.keys(FIELDS).forEach(function (id) { data[FIELDS[id]] = $(id).value; });
+                var data = {};
+                Object.keys(TEXT).forEach(function (id) { data[TEXT[id]] = $(id).value; });
+                Object.keys(CHECK).forEach(function (id) { data[CHECK[id]] = $(id).checked; });
+                Object.keys(SECRET).forEach(function (id) { data[SECRET[id][0]] = $(id).value; });
                 data.SmtpPort = parseInt(data.SmtpPort, 10) || 587;
-                return api('PUT', 'Settings', data).then(reply).then(loadSettings);
+                data.MaxOpenRequests = parseInt(data.MaxOpenRequests, 10) || 25;
+                return api('PUT', 'Settings', data).then(reply).then(function (a) { return loadSettings().then(function () { return a; }); });
+            }
+            // Erst speichern, damit die eingetragenen Werte gelten.
+            function saveThen(path, body) {
+                save().then(function (a) {
+                    if (g(a, 'Success')) { return api('POST', path, body).then(reply).then(loadSettings); }
+                }).catch(fail);
             }
 
             $('jsTabs').addEventListener('click', function (e) {
@@ -209,14 +439,16 @@
             });
             $('jsReload').addEventListener('click', loadRequests);
             $('sSave').addEventListener('click', function () { save().catch(fail); });
-            $('sImport').addEventListener('click', function () {
-                // Erst speichern, damit Seerr-Adresse und Schlüssel gelten.
-                save().then(function () { return api('POST', 'Settings/ImportSmtp'); }).then(reply).then(loadSettings).catch(fail);
-            });
-            $('sTest').addEventListener('click', function () { api('POST', 'TestMail', { To: $('sTestTo').value }).then(reply).catch(fail); });
+            $('sImport').addEventListener('click', function () { saveThen('Settings/ImportSmtp'); });
+            $('sTest').addEventListener('click', function () { saveThen('TestMail', { To: $('sTestTo').value }); });
+            $('sTestPush').addEventListener('click', function () { saveThen('TestPush'); });
+            $('sTestAdmin').addEventListener('click', function () { saveThen('TestAdminMail'); });
             $('dHash').addEventListener('click', function () { msg('Test läuft …', true); api('POST', 'HashTest').then(reply).catch(fail); });
+            $('pSave').addEventListener('click', saveProfile);
+            $('pNew').addEventListener('click', function () { editProfile(null); });
+            $('pCustom').addEventListener('change', function () { $('pPerms').hidden = !$('pCustom').checked; });
             $('iCreate').addEventListener('click', function () {
-                api('POST', 'Invites', { Note: $('iNote').value, Days: parseInt($('iDays').value, 10) || 14, MaxUses: parseInt($('iUses').value, 10) || 1 })
+                api('POST', 'Invites', { Note: $('iNote').value, Days: parseInt($('iDays').value, 10) || 14, MaxUses: parseInt($('iUses').value, 10) || 1, ProfileId: $('iProfile').value || null })
                     .then(function (r) {
                         $('iNew').textContent = 'Nur jetzt sichtbar: ' + g(r, 'Code') + (g(r, 'Link') ? '  |  ' + g(r, 'Link') : '');
                         $('iNote').value = '';
@@ -224,8 +456,10 @@
                     }).catch(fail);
             });
 
-            page.addEventListener('pageshow', function () { loadRequests(); });
-            loadRequests();
+            page.addEventListener('pageshow', function () { loadProfiles().then(loadRequests); });
+            editProfile(null);
+            // Profile zuerst, die Anfragenliste braucht sie.
+            loadProfiles().then(loadRequests);
             loadSettings();
             loadInvites();
             api('GET', 'MyIp').then(function (r) { $('dIp').textContent = g(r, 'Message'); }).catch(fail);
