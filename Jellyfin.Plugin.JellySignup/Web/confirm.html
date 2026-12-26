@@ -1,18 +1,30 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" class="jsu-loading">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>E-Mail bestätigen</title>
-    <link rel="stylesheet" href="signup.css">
+    <link rel="stylesheet" href="signup.css" id="jsuLayout">
 </head>
 <body>
-<main>
-    <h1>E-Mail bestätigen</h1>
-    <button type="button" id="confirm">Adresse bestätigen</button>
-    <p id="result" role="status"></p>
-    <p><a href="../web/">Zur Anmeldung</a></p>
-</main>
+<div class="backgroundContainer"></div>
+<div id="reactRoot">
+    <div class="mainAnimatedPages skinBody">
+        <div id="loginPage" class="page standalonePage flex flex-direction-column jsu-page">
+            <div class="padded-left padded-right padded-bottom-page">
+                <form id="confirmForm" class="manualLoginForm" novalidate>
+                    <div class="flex align-items-center justify-content-center"><h1 class="sectionTitle">E-Mail bestätigen</h1></div>
+                    <button type="submit" id="confirm" class="raised button-submit block emby-button"><span>Adresse bestätigen</span></button>
+                </form>
+                <div class="jsu-extra">
+                    <p id="result" class="jsu-result" role="status"></p>
+                    <p><a class="button-link emby-button" href="../web/">Zur Anmeldung</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="theme.js"></script>
 <script src="signup.js"></script>
 </body>
 </html>

@@ -1,28 +1,39 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" class="jsu-loading">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Konto erstellen</title>
-    <link rel="stylesheet" href="signup.css">
+    <link rel="stylesheet" href="signup.css" id="jsuLayout">
 </head>
 <body>
-<main>
-    <h1>Konto erstellen</h1>
-    <form id="signup" novalidate>
-        <label>Einladungscode<input name="Code" autocomplete="off" required></label>
-        <label>Benutzername<input name="Username" autocomplete="username" maxlength="32" required></label>
-        <label>E-Mail<input name="Email" type="email" autocomplete="email" maxlength="254" required></label>
-        <label>Passwort (mindestens 10 Zeichen)<input name="Password" type="password" autocomplete="new-password" maxlength="128" required></label>
-        <label>Passwort wiederholen<input name="Password2" type="password" autocomplete="new-password" maxlength="128" required></label>
-        <label>Name (optional)<input name="DisplayName" autocomplete="name" maxlength="64"></label>
-        <label>Nachricht an den Administrator (optional)<textarea name="Message" rows="3" maxlength="500"></textarea></label>
-        <p class="note">Deine Angaben werden nur gespeichert, um die Anfrage zu prüfen und dein Konto anzulegen. Das Passwort wird nicht im Klartext gespeichert. Unbestätigte Anfragen werden nach 24 Stunden gelöscht.</p>
-        <button type="submit">Konto anfragen</button>
-    </form>
-    <p id="result" role="status"></p>
-    <p><a href="../web/">Zurück zur Anmeldung</a></p>
-</main>
+<div class="backgroundContainer"></div>
+<div id="reactRoot">
+    <div class="mainAnimatedPages skinBody">
+        <div id="loginPage" class="page standalonePage flex flex-direction-column jsu-page">
+            <div class="padded-left padded-right padded-bottom-page">
+                <form id="signup" class="manualLoginForm" novalidate>
+                    <div class="flex align-items-center justify-content-center"><h1 class="sectionTitle">Konto erstellen</h1></div>
+                    <div class="inputContainer"><label class="inputLabel inputLabelUnfocused" for="fCode">Einladungscode</label><input class="emby-input" id="fCode" name="Code" type="text" autocomplete="off" required></div>
+                    <div class="inputContainer"><label class="inputLabel inputLabelUnfocused" for="fUser">Benutzername</label><input class="emby-input" id="fUser" name="Username" type="text" autocomplete="username" maxlength="32" required></div>
+                    <div class="inputContainer"><label class="inputLabel inputLabelUnfocused" for="fMail">E-Mail</label><input class="emby-input" id="fMail" name="Email" type="email" autocomplete="email" maxlength="254" required></div>
+                    <div class="inputContainer"><label class="inputLabel inputLabelUnfocused" for="fPass">Passwort (mindestens 10 Zeichen)</label><input class="emby-input" id="fPass" name="Password" type="password" autocomplete="new-password" maxlength="128" required></div>
+                    <div class="inputContainer"><label class="inputLabel inputLabelUnfocused" for="fPass2">Passwort wiederholen</label><input class="emby-input" id="fPass2" name="Password2" type="password" autocomplete="new-password" maxlength="128" required></div>
+                    <div class="inputContainer"><label class="inputLabel inputLabelUnfocused" for="fName">Name (optional)</label><input class="emby-input" id="fName" name="DisplayName" type="text" autocomplete="name" maxlength="64"></div>
+                    <div class="inputContainer"><label class="inputLabel inputLabelUnfocused" for="fMsg">Nachricht an den Administrator (optional)</label><textarea class="emby-input" id="fMsg" name="Message" rows="3" maxlength="500"></textarea></div>
+                    <div class="fieldDescription" id="privacy">Deine Angaben werden nur gespeichert, um die Anfrage zu prüfen und dein Konto anzulegen. Das Passwort wird nicht im Klartext gespeichert. Unbestätigte Anfragen werden nach 24 Stunden gelöscht.</div>
+                    <br>
+                    <button type="submit" class="raised button-submit block emby-button"><span>Konto anfragen</span></button>
+                </form>
+                <div class="jsu-extra">
+                    <p id="result" class="jsu-result" role="status"></p>
+                    <p><a class="button-link emby-button" href="../web/">Zurück zur Anmeldung</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="theme.js"></script>
 <script src="signup.js"></script>
 </body>
 </html>

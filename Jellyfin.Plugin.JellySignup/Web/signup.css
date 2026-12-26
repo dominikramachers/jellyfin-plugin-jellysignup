@@ -1,15 +1,24 @@
-:root { color-scheme: dark; }
-* { box-sizing: border-box; }
-body { margin: 0; background: #101010; color: #eee; font: 16px/1.5 system-ui, sans-serif; }
-main { max-width: 26rem; margin: 0 auto; padding: 2rem 1.2rem; }
-h1 { font-size: 1.6rem; }
-label { display: block; margin-bottom: .9rem; font-size: .9rem; color: #bbb; }
-input, textarea { display: block; width: 100%; margin-top: .25rem; padding: .7rem; border: 1px solid #444; border-radius: 6px; background: #222; color: #eee; font: inherit; }
-input:focus, textarea:focus { outline: 2px solid #00a4dc; }
-button { width: 100%; padding: .8rem; border: 0; border-radius: 6px; background: #00a4dc; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
-button:disabled { opacity: .5; }
-[hidden] { display: none; }
-a { color: #00a4dc; }
-.note { font-size: .8rem; color: #999; }
-.ok { color: #66bb6a; }
-.err { color: #ef5350; }
+/* Nur Anordnung. Farben, Schriften und Formen kommen vom Theme der Anmeldeseite. */
+[hidden] { display: none !important; }
+.jsu-probe { position: fixed; left: -200vw; top: 0; width: 100vw; height: 100vh; border: 0; visibility: hidden; }
+html.jsu-loading #reactRoot { opacity: 0; }
+html, body { height: auto !important; min-height: 100%; overflow: auto !important; margin: 0; }
+html body #reactRoot, html body #reactRoot .mainAnimatedPages { position: static !important; height: auto !important; contain: none !important; }
+html body #reactRoot .mainAnimatedPages #loginPage.jsu-page { position: relative !important; inset: auto !important; top: 0 !important; min-height: 100vh; overflow: visible !important; display: flex; flex-direction: column; justify-content: center; padding-top: 5em !important; box-sizing: border-box; contain: none !important; }
+#loginPage.jsu-page .manualLoginForm, #loginPage.jsu-page .jsu-extra { max-width: 30rem; width: 100%; margin-left: auto; margin-right: auto; }
+.jsu-extra { text-align: center; }
+.jsu-header { pointer-events: none; }
+.jsu-header .headerButton, .jsu-header .headerRight, .jsu-header .headerTabs, .jsu-header .sectionTabs, .jsu-header .headerLeft > button { visibility: hidden !important; }
+textarea.emby-input { resize: vertical; width: 100%; box-sizing: border-box; }
+.jsu-result { min-height: 1.5em; font-weight: 600; }
+.jsu-result.ok { color: #66bb6a; }
+.jsu-result.err { color: #ef5350; }
+
+/* Notfall, wenn die Anmeldeseite nicht geladen werden konnte. */
+html.jsu-fallback { color-scheme: dark; }
+html.jsu-fallback body { background: #101010; color: #eee; font: 16px/1.5 system-ui, sans-serif; }
+html.jsu-fallback .inputContainer { margin-bottom: 1em; }
+html.jsu-fallback label { display: block; margin-bottom: .25em; }
+html.jsu-fallback .emby-input { display: block; width: 100%; box-sizing: border-box; padding: .7em; border: 1px solid #444; border-radius: 6px; background: #222; color: #eee; font: inherit; }
+html.jsu-fallback .button-submit { width: 100%; padding: .8em; border: 0; border-radius: 6px; background: #00a4dc; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+html.jsu-fallback a { color: #00a4dc; }

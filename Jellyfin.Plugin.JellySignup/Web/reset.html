@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="de" class="jsu-loading">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Passwort zurücksetzen</title>
+    <link rel="stylesheet" href="signup.css" id="jsuLayout">
+</head>
+<body>
+<div class="backgroundContainer"></div>
+<div id="reactRoot">
+    <div class="mainAnimatedPages skinBody">
+        <div id="loginPage" class="page standalonePage flex flex-direction-column jsu-page">
+            <div class="padded-left padded-right padded-bottom-page">
+                <form id="resetRequest" class="manualLoginForm" novalidate>
+                    <div class="flex align-items-center justify-content-center"><h1 class="sectionTitle">Passwort vergessen</h1></div>
+                    <div class="inputContainer"><label class="inputLabel inputLabelUnfocused" for="fLogin">Benutzername oder E-Mail</label><input class="emby-input" id="fLogin" name="Login" type="text" autocomplete="username" maxlength="254" required></div>
+                    <button type="submit" class="raised button-submit block emby-button"><span>Link anfordern</span></button>
+                </form>
+                <form id="resetSet" class="manualLoginForm" novalidate hidden>
+                    <div class="flex align-items-center justify-content-center"><h1 class="sectionTitle">Neues Passwort</h1></div>
+                    <div class="inputContainer"><label class="inputLabel inputLabelUnfocused" for="fNew">Neues Passwort (mindestens 10 Zeichen)</label><input class="emby-input" id="fNew" name="Password" type="password" autocomplete="new-password" maxlength="128" required></div>
+                    <div class="inputContainer"><label class="inputLabel inputLabelUnfocused" for="fNew2">Passwort wiederholen</label><input class="emby-input" id="fNew2" name="Password2" type="password" autocomplete="new-password" maxlength="128" required></div>
+                    <button type="submit" class="raised button-submit block emby-button"><span>Passwort speichern</span></button>
+                </form>
+                <div class="jsu-extra">
+                    <p id="result" class="jsu-result" role="status"></p>
+                    <p><a class="button-link emby-button" href="../web/">Zurück zur Anmeldung</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="theme.js"></script>
+<script src="signup.js"></script>
+</body>
+</html>
