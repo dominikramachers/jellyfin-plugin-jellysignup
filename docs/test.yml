@@ -36,6 +36,8 @@ jobs:
 
       - name: Ergebnis ablegen
         if: always() && github.event_name != 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: bash tools/test/publish.sh
 
       - uses: actions/upload-artifact@v5

@@ -10,4 +10,4 @@ git config user.name "github-actions[bot]"
 git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 git add -A
 git commit -qm "Testergebnis ${GITHUB_SHA:-lokal}"
-git push -qf "https://x-access-token:${GITHUB_TOKEN:-$(git -C "$GITHUB_WORKSPACE" config --get http.https://github.com/.extraheader | awk '{print $3}' | base64 -d | cut -d: -f2)}@github.com/${GITHUB_REPOSITORY}.git" testresults
+git push -qf "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" testresults
