@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Konto erstellen</title>
+    <link rel="stylesheet" href="signup.css">
+</head>
+<body>
+<main>
+    <h1>Konto erstellen</h1>
+    <form id="signup" novalidate>
+        <label>Einladungscode<input name="Code" autocomplete="off" required></label>
+        <label>Benutzername<input name="Username" autocomplete="username" maxlength="32" required></label>
+        <label>E-Mail<input name="Email" type="email" autocomplete="email" maxlength="254" required></label>
+        <label>Passwort (mindestens 10 Zeichen)<input name="Password" type="password" autocomplete="new-password" maxlength="128" required></label>
+        <label>Passwort wiederholen<input name="Password2" type="password" autocomplete="new-password" maxlength="128" required></label>
+        <label>Name (optional)<input name="DisplayName" autocomplete="name" maxlength="64"></label>
+        <label>Nachricht an den Administrator (optional)<textarea name="Message" rows="3" maxlength="500"></textarea></label>
+        <p class="note">Deine Angaben werden nur gespeichert, um die Anfrage zu prüfen und dein Konto anzulegen. Das Passwort wird nicht im Klartext gespeichert. Unbestätigte Anfragen werden nach 24 Stunden gelöscht.</p>
+        <button type="submit">Konto anfragen</button>
+    </form>
+    <p id="result" role="status"></p>
+    <p><a href="../web/">Zurück zur Anmeldung</a></p>
+</main>
+<script src="signup.js"></script>
+</body>
+</html>

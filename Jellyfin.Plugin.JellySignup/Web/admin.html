@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Registrierung</title>
+</head>
+<body>
+<div id="JellySignupPage" data-role="page" class="page type-interior pluginConfigurationPage">
+    <div data-role="content">
+        <div class="content-primary">
+            <style>
+                .js { max-width: 1100px; margin: 0 auto; padding-bottom: 3em; }
+                .js h3 { margin: 0 0 .7em; font-weight: 600; }
+                .js-msg { min-height: 1.4em; margin-bottom: .5em; }
+                .js-msg.err { color: #ef5350; } .js-msg.ok { color: #66bb6a; }
+                .js-tabs { display: flex; gap: .2em; border-bottom: 1px solid rgba(128,128,128,.3); margin-bottom: 1.3em; }
+                .js-tab { background: none; border: 0; border-bottom: 3px solid transparent; color: inherit; opacity: .65; padding: .7em 1.1em; font: inherit; cursor: pointer; }
+                .js-tab.active { opacity: 1; font-weight: 600; border-bottom-color: var(--theme-primary-color, #00a4dc); }
+                .js section[hidden] { display: none; }
+                .js-card { background: rgba(128,128,128,.12); border-radius: 10px; padding: 1em 1.2em; margin-bottom: 1.2em; }
+                .js-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14em, 1fr)); gap: .9em; align-items: end; }
+                .js label { display: block; font-size: .85em; opacity: .85; }
+                .js input:not([type=checkbox]), .js select { display: block; width: 100%; box-sizing: border-box; margin-top: .25em; padding: .5em .6em; border: 1px solid rgba(128,128,128,.4); border-radius: 6px; background: rgba(128,128,128,.15); color: inherit; font: inherit; }
+                .js select option { background: #222; color: #eee; }
+                .js-btn { background: rgba(128,128,128,.25); color: inherit; border: 0; border-radius: 6px; padding: .6em 1.1em; font: inherit; cursor: pointer; }
+                .js-primary { background: var(--theme-primary-color, #00a4dc); color: #fff; font-weight: 600; }
+                .js-actions { display: flex; gap: .6em; flex-wrap: wrap; margin-top: 1em; }
+                .js-scroll { overflow-x: auto; }
+                .js table { width: 100%; border-collapse: collapse; }
+                .js th, .js td { text-align: left; padding: .55em .8em; border-bottom: 1px solid rgba(128,128,128,.2); vertical-align: top; }
+                .js-code { font-family: monospace; word-break: break-all; user-select: all; }
+            </style>
+
+            <div class="js">
+                <h1>Registrierung</h1>
+                <div id="jsMsg" class="js-msg"></div>
+                <nav class="js-tabs" id="jsTabs">
+                    <button type="button" class="js-tab active" data-tab="requests">Anfragen</button>
+                    <button type="button" class="js-tab" data-tab="settings">Einstellungen</button>
+                </nav>
+
+                <section id="pnl-requests">
+                    <div class="js-card js-scroll">
+                        <table>
+                            <thead><tr><th>Benutzername</th><th>E-Mail</th><th>Name / Nachricht</th><th>Status</th><th>Angefragt</th><th></th></tr></thead>
+                            <tbody id="jsRequests"></tbody>
+                        </table>
+                    </div>
+                    <button type="button" class="js-btn" id="jsReload">Aktualisieren</button>
+                </section>
+
+                <section id="pnl-settings" hidden>
+                    <div class="js-card">
+                        <h3>Einladungen</h3>
+                        <div class="js-grid">
+                            <label>Notiz<input id="iNote" type="text" maxlength="100"></label>
+                            <label>Gültig (Tage)<input id="iDays" type="number" min="1" max="365" value="14"></label>
+                            <label>Nutzungen<input id="iUses" type="number" min="1" max="25" value="1"></label>
+                        </div>
+                        <div class="js-actions"><button type="button" class="js-btn js-primary" id="iCreate">Code erstellen</button></div>
+                        <p id="iNew" class="js-code"></p>
+                        <div class="js-scroll">
+                            <table>
+                                <thead><tr><th>Endet auf</th><th>Notiz</th><th>Gültig bis</th><th>Genutzt</th><th></th></tr></thead>
+                                <tbody id="jsInvites"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="js-card">
+                        <h3>Allgemein</h3>
+                        <label><input id="sEnabled" type="checkbox"> Registrierung aktiv (zeigt "Konto erstellen" auf der Anmeldeseite)</label>
+                        <div class="js-grid" style="margin-top:.9em">
+                            <label>Öffentliche Adresse (https://…)<input id="sPublicUrl" type="text"></label>
+                            <label>Name des Servers in E-Mails<input id="sName" type="text"></label>
+                        </div>
+                    </div>
+
+                    <div class="js-card">
+                        <h3>Seerr</h3>
+                        <div class="js-grid">
+                            <label>Adresse (z. B. http://127.0.0.1:5055)<input id="sSeerrUrl" type="text"></label>
+                            <label>API-Schlüssel<input id="sSeerrKey" type="password" autocomplete="new-password"></label>
+                        </div>
+                    </div>
+
+                    <div class="js-card">
+                        <h3>E-Mail (SMTP)</h3>
+                        <div class="js-grid">
+                            <label>Server<input id="sHost" type="text"></label>
+                            <label>Port<input id="sPort" type="number"></label>
+                            <label>Verschlüsselung<select id="sSecurity"><option value="starttls">STARTTLS</option><option value="ssl">SSL/TLS</option><option value="none">keine</option></select></label>
+                            <label>Benutzer<input id="sUser" type="text" autocomplete="off"></label>
+                            <label>Passwort<input id="sPass" type="password" autocomplete="new-password"></label>
+                            <label>Absenderadresse<input id="sFrom" type="text"></label>
+                            <label>Absendername<input id="sSender" type="text"></label>
+                        </div>
+                        <div class="js-actions">
+                            <button type="button" class="js-btn js-primary" id="sSave">Alle Einstellungen speichern</button>
+                            <button type="button" class="js-btn" id="sImport">Aus Seerr übernehmen</button>
+                        </div>
+                        <div class="js-grid" style="margin-top:.9em">
+                            <label>Testmail an<input id="sTestTo" type="text"></label>
+                            <div><button type="button" class="js-btn" id="sTest">Testmail senden</button></div>
+                        </div>
+                    </div>
+
+                    <div class="js-card">
+                        <h3>Diagnose</h3>
+                        <p>Jellyfin sieht dich mit der Adresse <b id="dIp"></b>. Steht dort 127.0.0.1, fehlt der bekannte Proxy unter Netzwerk, und die Limits je Besucher greifen nicht richtig.</p>
+                        <button type="button" class="js-btn" id="dHash">Passwort-Test ausführen</button>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <script type="text/javascript">
+        (function () {
+            var page = document.querySelector('#JellySignupPage');
+            function $(id) { return page.querySelector('#' + id); }
+            function g(o, k) { var v = o[k]; return v !== undefined ? v : o[k.charAt(0).toLowerCase() + k.slice(1)]; }
+            function msg(text, ok) { $('jsMsg').textContent = text || ''; $('jsMsg').className = 'js-msg ' + (ok ? 'ok' : 'err'); }
+            function api(method, path, body) {
+                var h = { 'Authorization': 'MediaBrowser Token="' + ApiClient.accessToken() + '"' };
+                if (body !== undefined) { h['Content-Type'] = 'application/json'; }
+                return fetch(ApiClient.getUrl('JellySignup/Admin/' + path), { method: method, headers: h, body: body === undefined ? undefined : JSON.stringify(body) })
+                    .then(function (r) {
+                        if (!r.ok) { throw new Error(r.status + ' ' + r.statusText); }
+                        return r.status === 204 ? null : r.json();
+                    });
+            }
+            function fail(e) { msg('Fehler: ' + (e.message || e), false); }
+            function reply(r) { msg(g(r, 'Message'), g(r, 'Success')); return r; }
+            // Fremde Eingaben ausschließlich als Text ausgeben.
+            function cell(tr, text) { var td = document.createElement('td'); td.textContent = text || ''; tr.appendChild(td); return td; }
+            function button(td, label, action) {
+                var b = document.createElement('button');
+                b.type = 'button'; b.className = 'js-btn'; b.textContent = label;
+                b.addEventListener('click', action);
+                td.appendChild(b);
+            }
+            function date(v) { return v ? new Date(v).toLocaleDateString('de-DE') : ''; }
+            function empty(body, cols, text) { var tr = document.createElement('tr'); cell(tr, text).colSpan = cols; body.appendChild(tr); }
+
+            function loadRequests() {
+                return api('GET', 'Requests').then(function (list) {
+                    var body = $('jsRequests'); body.textContent = '';
+                    if (!list.length) { empty(body, 6, 'Keine Anfragen.'); }
+                    list.forEach(function (r) {
+                        var tr = document.createElement('tr');
+                        cell(tr, g(r, 'Username'));
+                        cell(tr, g(r, 'Email'));
+                        cell(tr, [g(r, 'DisplayName'), g(r, 'Message')].filter(Boolean).join(' – '));
+                        cell(tr, g(r, 'Status') === 'pending' ? 'wartet auf Genehmigung' : 'E-Mail unbestätigt');
+                        cell(tr, date(g(r, 'CreatedUtc')));
+                        button(cell(tr, ''), 'Löschen', function () {
+                            if (!window.confirm('Anfrage von "' + g(r, 'Username') + '" löschen?')) { return; }
+                            api('DELETE', 'Requests/' + g(r, 'Id')).then(loadRequests).catch(fail);
+                        });
+                        body.appendChild(tr);
+                    });
+                }).catch(fail);
+            }
+
+            function loadInvites() {
+                return api('GET', 'Invites').then(function (list) {
+                    var body = $('jsInvites'); body.textContent = '';
+                    if (!list.length) { empty(body, 5, 'Noch keine Codes.'); }
+                    list.forEach(function (i) {
+                        var tr = document.createElement('tr');
+                        cell(tr, g(i, 'Hint'));
+                        cell(tr, g(i, 'Note'));
+                        cell(tr, date(g(i, 'ExpiresUtc')));
+                        cell(tr, g(i, 'Uses') + ' / ' + g(i, 'MaxUses'));
+                        var td = cell(tr, g(i, 'Revoked') ? 'widerrufen' : '');
+                        if (!g(i, 'Revoked')) {
+                            button(td, 'Widerrufen', function () { api('POST', 'Invites/' + g(i, 'Id') + '/Revoke').then(loadInvites).catch(fail); });
+                        }
+                        body.appendChild(tr);
+                    });
+                }).catch(fail);
+            }
+
+            var FIELDS = { sPublicUrl: 'PublicUrl', sName: 'ServerDisplayName', sSeerrUrl: 'SeerrUrl', sHost: 'SmtpHost', sPort: 'SmtpPort', sSecurity: 'SmtpSecurity', sUser: 'SmtpUser', sFrom: 'SmtpFrom', sSender: 'SmtpSenderName' };
+            function loadSettings() {
+                return api('GET', 'Settings').then(function (s) {
+                    Object.keys(FIELDS).forEach(function (id) { $(id).value = g(s, FIELDS[id]) || ''; });
+                    $('sEnabled').checked = !!g(s, 'Enabled');
+                    $('sPass').value = ''; $('sSeerrKey').value = '';
+                    $('sPass').placeholder = g(s, 'HasSmtpPassword') ? 'gespeichert' : '';
+                    $('sSeerrKey').placeholder = g(s, 'HasSeerrApiKey') ? 'gespeichert' : '';
+                }).catch(fail);
+            }
+            function save() {
+                var data = { Enabled: $('sEnabled').checked, SmtpPassword: $('sPass').value, SeerrApiKey: $('sSeerrKey').value };
+                Object.keys(FIELDS).forEach(function (id) { data[FIELDS[id]] = $(id).value; });
+                data.SmtpPort = parseInt(data.SmtpPort, 10) || 587;
+                return api('PUT', 'Settings', data).then(reply).then(loadSettings);
+            }
+
+            $('jsTabs').addEventListener('click', function (e) {
+                var tab = e.target.getAttribute('data-tab');
+                if (!tab) { return; }
+                page.querySelectorAll('.js-tab').forEach(function (b) { b.classList.toggle('active', b === e.target); });
+                $('pnl-requests').hidden = tab !== 'requests';
+                $('pnl-settings').hidden = tab !== 'settings';
+                msg('', true);
+            });
+            $('jsReload').addEventListener('click', loadRequests);
+            $('sSave').addEventListener('click', function () { save().catch(fail); });
+            $('sImport').addEventListener('click', function () {
+                // Erst speichern, damit Seerr-Adresse und Schlüssel gelten.
+                save().then(function () { return api('POST', 'Settings/ImportSmtp'); }).then(reply).then(loadSettings).catch(fail);
+            });
+            $('sTest').addEventListener('click', function () { api('POST', 'TestMail', { To: $('sTestTo').value }).then(reply).catch(fail); });
+            $('dHash').addEventListener('click', function () { msg('Test läuft …', true); api('POST', 'HashTest').then(reply).catch(fail); });
+            $('iCreate').addEventListener('click', function () {
+                api('POST', 'Invites', { Note: $('iNote').value, Days: parseInt($('iDays').value, 10) || 14, MaxUses: parseInt($('iUses').value, 10) || 1 })
+                    .then(function (r) {
+                        $('iNew').textContent = 'Nur jetzt sichtbar: ' + g(r, 'Code') + (g(r, 'Link') ? '  |  ' + g(r, 'Link') : '');
+                        $('iNote').value = '';
+                        return loadInvites();
+                    }).catch(fail);
+            });
+
+            page.addEventListener('pageshow', function () { loadRequests(); });
+            loadRequests();
+            loadSettings();
+            loadInvites();
+            api('GET', 'MyIp').then(function (r) { $('dIp').textContent = g(r, 'Message'); }).catch(fail);
+        })();
+    </script>
+</div>
+</body>
+</html>
