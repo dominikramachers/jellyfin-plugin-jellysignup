@@ -7,6 +7,7 @@ public sealed class Secrets
 {
     public string SmtpPassword { get; set; } = string.Empty;
     public string SeerrApiKey { get; set; } = string.Empty;
+    public string WebhookUrl { get; set; } = string.Empty;
 }
 
 public sealed class SecretStore

@@ -19,10 +19,9 @@ public enum ConfirmResult
     DuplicateEmail
 }
 
-/// <summary>Einladungen und Anfragen als JSON im Datenordner.</summary>
+/// <summary>Einladungen, Anfragen, Profile und Reset-Tokens als JSON im Datenordner.</summary>
 public sealed class SignupStore
 {
-    private const int MaxOpenRequests = 25;
     private readonly object _lock = new();
     private readonly string _path;
 
@@ -33,139 +32,125 @@ public sealed class SignupStore
         _path = Path.Combine(dir, "data.json");
     }
 
-    public List<Invite> GetInvites()
+    /// <summary>Liest eine Kopie des Bestands.</summary>
+    public T Read<T>(Func<StoreData, T> read)
     {
         lock (_lock)
         {
-            return Load().Invites.OrderByDescending(i => i.CreatedUtc).ToList();
+            return read(Load());
         }
     }
 
-    public List<SignupRequest> GetRequests()
+    /// <summary>Ändert den Bestand unter Sperre und speichert.</summary>
+    public T Change<T>(Func<StoreData, T> change)
     {
-        lock (_lock)
-        {
-            return Load().Requests.OrderByDescending(r => r.CreatedUtc).ToList();
-        }
-    }
-
-    public string CreateInvite(string note, int days, int maxUses)
-    {
-        var code = Tokens.NewCode();
         lock (_lock)
         {
             var data = Load();
-            data.Invites.Add(new Invite
-            {
-                Id = Guid.NewGuid(),
-                CodeHash = Tokens.Hash(Tokens.NormalizeCode(code)),
-                Hint = code[^4..],
-                Note = note,
-                CreatedUtc = DateTime.UtcNow,
-                ExpiresUtc = DateTime.UtcNow.AddDays(days),
-                MaxUses = maxUses
-            });
+            var result = change(data);
             Save(data);
+            return result;
         }
+    }
 
+    public void Change(Action<StoreData> change) => Change(d =>
+    {
+        change(d);
+        return true;
+    });
+
+    public SignupRequest? GetRequest(Guid id) => Read(d => d.Requests.FirstOrDefault(r => r.Id == id));
+
+    public void SetStep(Guid requestId, string step, string state, string message = "") => Change(d =>
+    {
+        var request = d.Requests.FirstOrDefault(r => r.Id == requestId);
+        if (request is not null)
+        {
+            request.Steps[step] = new Step { State = state, Message = message.Length > 300 ? message[..300] : message };
+        }
+    });
+
+    public string CreateInvite(string note, int days, int maxUses, Guid? profileId)
+    {
+        var code = Tokens.NewCode();
+        Change(d => d.Invites.Add(new Invite
+        {
+            Id = Guid.NewGuid(),
+            CodeHash = Tokens.Hash(Tokens.NormalizeCode(code)),
+            Hint = code[^4..],
+            Note = note,
+            CreatedUtc = DateTime.UtcNow,
+            ExpiresUtc = DateTime.UtcNow.AddDays(days),
+            MaxUses = maxUses,
+            ProfileId = profileId
+        }));
         return code;
     }
 
-    public void RevokeInvite(Guid id)
+    public void RevokeInvite(Guid id) => Change(d =>
     {
-        lock (_lock)
+        var invite = d.Invites.FirstOrDefault(i => i.Id == id);
+        if (invite is not null)
         {
-            var data = Load();
-            var invite = data.Invites.FirstOrDefault(i => i.Id == id);
-            if (invite is null)
-            {
-                return;
-            }
-
             invite.Revoked = true;
-            data.Requests.RemoveAll(r => r.InviteId == id && r.Status == RequestStatus.Unconfirmed);
-            Save(data);
+            d.Requests.RemoveAll(r => r.InviteId == id && r.Status == RequestStatus.Unconfirmed);
         }
-    }
+    });
 
-    public void DeleteRequest(Guid id)
-    {
-        lock (_lock)
-        {
-            var data = Load();
-            if (data.Requests.RemoveAll(r => r.Id == id) > 0)
-            {
-                Save(data);
-            }
-        }
-    }
-
-    public bool IsCodeUsable(string code)
-    {
-        lock (_lock)
-        {
-            return FindInvite(Load(), code) is not null;
-        }
-    }
+    public bool IsCodeUsable(string code) => Read(d => FindInvite(d, code) is not null);
 
     /// <summary>Legt eine unbestätigte Anfrage an. Ein erneutes Absenden mit gleichem Code und gleicher Adresse ersetzt die alte.</summary>
-    public SubmitResult Submit(string code, SignupRequest request, string token)
+    public SubmitResult Submit(string code, SignupRequest request, string token, int maxOpen) => Change(data =>
     {
-        lock (_lock)
+        var invite = FindInvite(data, code);
+        if (invite is null)
         {
-            var data = Load();
-            var invite = FindInvite(data, code);
-            if (invite is null)
-            {
-                return SubmitResult.InvalidCode;
-            }
-
-            data.Requests.RemoveAll(r => r.Status == RequestStatus.Unconfirmed && r.InviteId == invite.Id && Same(r.Email, request.Email));
-            var open = data.Requests.Count(r => r.Status == RequestStatus.Unconfirmed && r.InviteId == invite.Id);
-            if (invite.Uses + open >= invite.MaxUses)
-            {
-                return SubmitResult.InvalidCode;
-            }
-
-            if (data.Requests.Any(r => Same(r.Username, request.Username)))
-            {
-                return SubmitResult.UsernameTaken;
-            }
-
-            if (data.Requests.Count >= MaxOpenRequests)
-            {
-                return SubmitResult.TooManyOpen;
-            }
-
-            request.Id = Guid.NewGuid();
-            request.InviteId = invite.Id;
-            request.CreatedUtc = DateTime.UtcNow;
-            request.TokenHash = Tokens.Hash(token);
-            request.TokenExpiresUtc = DateTime.UtcNow.AddHours(24);
-            data.Requests.Add(request);
-            Save(data);
-            return SubmitResult.Ok;
+            return SubmitResult.InvalidCode;
         }
-    }
 
-    public ConfirmResult Confirm(string token)
+        data.Requests.RemoveAll(r => r.Status == RequestStatus.Unconfirmed && r.InviteId == invite.Id && Same(r.Email, request.Email));
+        var waiting = data.Requests.Count(r => r.Status == RequestStatus.Unconfirmed && r.InviteId == invite.Id);
+        if (invite.Uses + waiting >= invite.MaxUses)
+        {
+            return SubmitResult.InvalidCode;
+        }
+
+        if (data.Requests.Any(r => IsOpen(r) && Same(r.Username, request.Username)))
+        {
+            return SubmitResult.UsernameTaken;
+        }
+
+        if (data.Requests.Count(IsOpen) >= maxOpen)
+        {
+            return SubmitResult.TooManyOpen;
+        }
+
+        request.Id = Guid.NewGuid();
+        request.InviteId = invite.Id;
+        request.ProfileId = invite.ProfileId;
+        request.CreatedUtc = DateTime.UtcNow;
+        request.TokenHash = Tokens.Hash(token);
+        request.TokenExpiresUtc = DateTime.UtcNow.AddHours(24);
+        data.Requests.Add(request);
+        return SubmitResult.Ok;
+    });
+
+    public (ConfirmResult Result, string Username) Confirm(string token)
     {
         var hash = Tokens.Hash(token);
-        lock (_lock)
+        return Change(data =>
         {
-            var data = Load();
             var request = data.Requests.FirstOrDefault(r => r.Status == RequestStatus.Unconfirmed && r.TokenHash == hash);
             var invite = request is null ? null : data.Invites.FirstOrDefault(i => i.Id == request.InviteId);
             if (request is null || invite is null || invite.Revoked || invite.Uses >= invite.MaxUses)
             {
-                return ConfirmResult.Invalid;
+                return (ConfirmResult.Invalid, string.Empty);
             }
 
             if (data.Requests.Any(r => r.Status == RequestStatus.Pending && Same(r.Email, request.Email)))
             {
                 data.Requests.Remove(request);
-                Save(data);
-                return ConfirmResult.DuplicateEmail;
+                return (ConfirmResult.DuplicateEmail, string.Empty);
             }
 
             request.Status = RequestStatus.Pending;
@@ -173,19 +158,28 @@ public sealed class SignupStore
             request.TokenHash = null;
             request.TokenExpiresUtc = null;
             invite.Uses++;
-            Save(data);
-            return ConfirmResult.Ok;
-        }
+            return (ConfirmResult.Ok, request.Username);
+        });
     }
 
-    /// <summary>Löscht abgelaufene unbestätigte Anfragen samt Passwort-Hash.</summary>
-    public void Purge()
+    /// <summary>Löschfristen: abgelehnte Anfragen nach 30 Tagen, abgelaufene Reset-Tokens sofort.</summary>
+    public void Purge() => Change(d =>
     {
-        lock (_lock)
+        d.Requests.RemoveAll(r => r.Status == RequestStatus.Rejected && r.DecidedUtc < DateTime.UtcNow.AddDays(-30));
+        d.Resets.RemoveAll(r => r.ExpiresUtc < DateTime.UtcNow);
+    });
+
+    /// <summary>Nach einem Neustart mitten in einer Genehmigung den Zustand wieder eindeutig machen.</summary>
+    public void Recover() => Change(d =>
+    {
+        foreach (var r in d.Requests.Where(r => r.Status == RequestStatus.Approving))
         {
-            Load();
+            r.Status = r.UserId is null ? RequestStatus.Pending : RequestStatus.Approved;
         }
-    }
+    });
+
+    private static bool IsOpen(SignupRequest r) =>
+        r.Status is RequestStatus.Unconfirmed or RequestStatus.Pending or RequestStatus.Approving;
 
     private static bool Same(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
 
