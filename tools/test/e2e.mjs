@@ -74,6 +74,9 @@ async function waitForJellyfin() {
 
 const PROPS = ['backgroundColor', 'color', 'borderTopLeftRadius', 'borderTopColor', 'borderTopWidth', 'fontFamily', 'fontSize', 'fontWeight'];
 async function styles(page, selectors) {
+  // Ohne Fokus vergleichen: die Anmeldeseite setzt ihn selbst ins erste Feld.
+  await page.evaluate(() => document.activeElement?.blur());
+  await sleep(800);
   return page.evaluate(([sel, props]) => Object.fromEntries(Object.entries(sel).map(([key, s]) => {
     const node = document.querySelector(s);
     if (!node) return [key, null];
@@ -83,6 +86,37 @@ async function styles(page, selectors) {
 }
 const LOGIN_SEL = { Eingabefeld: '#loginPage #txtManualName', Knopf: '#loginPage .manualLoginForm .button-submit', Beschriftung: '#loginPage .manualLoginForm .inputLabel', Seite: 'body', Hintergrund: '.backgroundContainer' };
 const PAGE_SEL = { Eingabefeld: '#fUser', Knopf: '#signup button[type=submit]', Beschriftung: 'label[for=fUser]', Seite: 'body', Hintergrund: '.backgroundContainer' };
+
+// Ersatz fürs Hinsehen: nichts überlappt, nichts ragt heraus, alles bedienbar.
+async function checkLayout(page, label) {
+  const m = await page.evaluate(() => {
+    const box = (s) => document.querySelector(s)?.getBoundingClientRect();
+    const header = document.querySelector('.jsu-header');
+    const brand = header && getComputedStyle(header).display !== 'none' ? header.getBoundingClientRect() : null;
+    return {
+      width: innerWidth,
+      scroll: document.documentElement.scrollWidth,
+      headerBottom: brand?.height ? brand.bottom : 0,
+      title: box('#signup h1'),
+      input: box('#fUser'),
+      button: box('#signup button[type=submit]'),
+      theme: getComputedStyle(document.getElementById('reactRoot')).opacity,
+      classes: document.documentElement.className
+    };
+  });
+  check(`${label}: nichts ragt seitlich heraus`, m.scroll <= m.width + 1, `${m.scroll} von ${m.width} px`);
+  check(`${label}: Kopfzeile verdeckt die Überschrift nicht`, m.title.top >= m.headerBottom - 1, `Überschrift ab ${Math.round(m.title.top)}, Kopfzeile bis ${Math.round(m.headerBottom)}`);
+  check(`${label}: Felder breit genug und mittig`, m.input.width >= Math.min(260, m.width - 80) && Math.abs((m.input.left + m.input.right) / 2 - m.width / 2) < 20, `Feld ${Math.round(m.input.left)}–${Math.round(m.input.right)}`);
+  check(`${label}: Seite sichtbar`, m.theme === '1' && m.button.height > 25, m.classes);
+  // Die Schaltfläche muss durch Scrollen erreichbar und anklickbar sein.
+  await page.locator('#signup button[type=submit]').scrollIntoViewIfNeeded();
+  const hit = await page.evaluate(() => {
+    const b = document.querySelector('#signup button[type=submit]').getBoundingClientRect();
+    const node = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
+    return !!node?.closest('#signup button[type=submit]');
+  });
+  check(`${label}: Knopf erreichbar`, hit);
+}
 
 async function compareTheme(context, label, shot) {
   const a = await context.newPage();
@@ -104,6 +138,7 @@ async function compareTheme(context, label, shot) {
       : PROPS.filter((p) => expected[key][p] !== actual[key][p]).map((p) => `${p}: Anmeldung ${expected[key][p]} / Registrierung ${actual[key][p]}`);
     check(`${label}: ${key} sieht aus wie auf der Anmeldeseite`, diff.length === 0, diff.join('; '));
   }
+  await checkLayout(b, label);
   await a.close();
   await b.close();
 }
@@ -171,6 +206,7 @@ async function main() {
     check('"Passwort vergessen?" eingetragen, Jellyfins Knopf ausgeblendet', branding.LoginDisclaimer?.includes('JellySignup/Reset') && branding.CustomCss?.includes('btnForgotPassword'));
     // Eigene Texte dazu: müssen erhalten bleiben und auf die Registrierung durchschlagen.
     await jf('System/Configuration/branding', { method: 'POST', body: { ...branding, LoginDisclaimer: `Eigener Hinweis\n\n${branding.LoginDisclaimer}`, CustomCss: `${branding.CustomCss}\n.emby-input { border-radius: 17px !important; }` } });
+    check('Skript in die Weboberfläche eingetragen', (await req(`${JF}/web/index.html`)).text.includes('JellySignup/client.js'));
   });
 
   await step('Profil und Code', async () => {
@@ -215,11 +251,22 @@ async function main() {
     const phone = await browser.newContext({ locale: 'de-DE', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     await compareTheme(phone, 'Handy', 'handy');
     await phone.close();
+  });
+  await step('Button auf der Anmeldeseite', async () => {
     const p = await visitor.newPage();
     await p.goto(`${JF}/web/index.html#/login`);
-    await p.getByRole('link', { name: 'Konto erstellen' }).click({ timeout: 60000 });
-    await p.waitForURL(/\/JellySignup\/Signup/, { timeout: 20000 });
-    check('Button auf der Anmeldeseite öffnet die Registrierung', true);
+    const link = p.getByRole('link', { name: 'Konto erstellen' });
+    await link.waitFor({ timeout: 60000 });
+    await sleep(2500);
+    const look = await link.evaluate((n) => ({ bg: getComputedStyle(n).backgroundColor, w: n.getBoundingClientRect().width, cls: n.className }));
+    check('"Konto erstellen" sieht aus wie ein Knopf', look.bg !== 'rgba(0, 0, 0, 0)' && look.w > 100, `${look.bg}, ${Math.round(look.w)} px, ${look.cls}`);
+    await p.screenshot({ path: `${OUT}/anmeldung-mit-knopf.png`, fullPage: true });
+    let newTab = null;
+    p.context().once('page', (x) => { newTab = x; });
+    await link.click();
+    await until(() => /JellySignup\/Signup/.test((newTab ?? p).url()), 20, 'Registrierung öffnet sich');
+    check('Button öffnet die Registrierung im selben Tab', newTab === null);
+    if (newTab) await newTab.close();
     await p.close();
   });
 
@@ -297,8 +344,17 @@ async function main() {
       check('Popup beim angemeldeten Admin', true);
     });
     await step('Badge', async () => {
-      await p.locator('.jsu-badge').first().waitFor({ timeout: 45000 });
-      check('Zahl-Badge sichtbar', (await p.locator('.jsu-badge').first().innerText()) === '2');
+      try {
+        await p.locator('.jsu-badge:visible').first().waitFor({ timeout: 45000 });
+        check('Zahl-Badge sichtbar', (await p.locator('.jsu-badge:visible').first().innerText()) === '2');
+      } catch {
+        const info = await p.evaluate(() => ({
+          skript: !!window.__jellySignupLoaded,
+          badges: [...document.querySelectorAll('.jsu-badge')].map((b) => `${b.parentNode.tagName}.${b.parentNode.className} sichtbar=${b.getClientRects().length > 0}`),
+          knoepfe: [...document.querySelectorAll('header button, .skinHeader button, [class*=header] button')].filter((b) => b.getClientRects().length).map((b) => `${b.className.slice(0, 90)} | ${b.getAttribute('aria-label') ?? b.title} | ${b.getAttribute('aria-controls') ?? ''}`).slice(0, 25)
+        }));
+        check('Zahl-Badge sichtbar', false, '```' + JSON.stringify(info, null, 1) + '```');
+      }
       await p.screenshot({ path: `${OUT}/admin-badge.png` });
     });
     await p.goto(`${JF}/web/index.html#/configurationpage?name=JellySignup`);
@@ -308,9 +364,9 @@ async function main() {
     check('Profil des Codes vorausgewählt', (await row.locator('select').inputValue()) === profileId);
     await p.screenshot({ path: `${OUT}/admin-anfragen.png`, fullPage: true });
     await row.getByRole('button', { name: 'Genehmigen' }).click();
-    await p.waitForSelector('#jsMsg.ok:has-text("angelegt"), #jsMsg.err:not(:empty)', { timeout: 60000 });
+    await p.waitForSelector('#jsMsg:has-text("Konto")', { timeout: 60000 });
     const message = await p.innerText('#jsMsg');
-    check('Genehmigen', message.includes('angelegt') && !message.includes('nicht'), message);
+    check('Genehmigen', message === `Konto für ${MAX.name} angelegt.`, message);
     const done = p.locator('#jsDone tr', { hasText: MAX.name });
     await done.waitFor({ timeout: 20000 });
     const stepsText = await done.innerText();

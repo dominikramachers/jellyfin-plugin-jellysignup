@@ -29,14 +29,10 @@ public sealed class ClientScriptRegistration : BackgroundService
             text = doc.RootElement.GetProperty("contents").GetString() ?? string.Empty;
         }
 
-        // Bei Unerwartetem eine Ausnahme werfen, dann liefert File Transformation die Originaldatei aus.
-        if (!text.Contains("<html", StringComparison.OrdinalIgnoreCase))
-        {
-            throw new InvalidOperationException("Der Inhalt ist keine HTML-Seite.");
-        }
-
+        // Alles, was keine ganze HTML-Seite ist, bleibt unverändert.
         var idx = text.LastIndexOf("</body>", StringComparison.OrdinalIgnoreCase);
-        if (idx < 0 || text.Contains("JellySignup/client.js", StringComparison.Ordinal))
+        if (idx < 0 || !text.Contains("<html", StringComparison.OrdinalIgnoreCase)
+            || text.Contains("JellySignup/client.js", StringComparison.Ordinal))
         {
             return text;
         }
@@ -82,7 +78,8 @@ public sealed class ClientScriptRegistration : BackgroundService
             var json = JsonSerializer.Serialize(new
             {
                 id = Plugin.PluginGuid,
-                fileNamePattern = "index.html",
+                // Das Muster ist ein regulärer Ausdruck. Ohne Anker träfe es auch "...-index-html.<hash>.chunk.js".
+                fileNamePattern = @"index\.html$",
                 callbackAssembly = typeof(ClientScriptRegistration).Assembly.FullName,
                 callbackClass = typeof(ClientScriptRegistration).FullName,
                 callbackMethod = nameof(TransformIndexHtml)

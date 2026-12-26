@@ -7,6 +7,12 @@
     var open = 0, lastUser = null, isAdmin = false, lastFetch = 0;
     var TARGETS = '.headerUserButton, button[aria-controls="app-user-menu"], a[href*="configurationpage?name=JellySignup"]';
 
+    // Jellyfin öffnet Links im Anmeldehinweis in einem neuen Tab. Unsere sollen im selben bleiben.
+    document.addEventListener('click', function (e) {
+        var link = e.target.closest && e.target.closest('a[href^="../JellySignup/"]');
+        if (link) { link.target = '_self'; }
+    }, true);
+
     function userId() {
         var c = window.ApiClient;
         try {
@@ -28,6 +34,7 @@
                     'background:#d32f2f;color:#fff;font-size:11px;font-weight:700;text-align:center;pointer-events:none;box-sizing:border-box;margin-left:.4em';
                 if (el.tagName === 'BUTTON') {
                     el.style.position = 'relative';
+                    el.style.overflow = 'visible';
                     badge.style.position = 'absolute';
                     badge.style.top = '0';
                     badge.style.right = '0';
