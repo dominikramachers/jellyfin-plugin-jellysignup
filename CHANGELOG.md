@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.0.1
+
 - **Registrierung**: Einladungscodes, Formular, Bestätigung der E-Mail-Adresse, Button „Konto erstellen“.
 - **Genehmigung**: Genehmigen und Ablehnen im Admin-Reiter, Rechte-Profile, Schritte wiederholbar.
 - **Seerr und Zahlungsstatus**: Nutzer wird angelegt, E-Mail und Benachrichtigungen werden gesetzt; Willkommensmail.

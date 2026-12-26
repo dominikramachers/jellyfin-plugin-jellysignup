@@ -7,6 +7,15 @@
     "owner": "dominikramachers",
     "category": "General",
     "imageUrl": "https://cdn.jsdelivr.net/gh/dominikramachers/jellyfin-plugin-jellysignup@main/assets/logo.svg",
-    "versions": []
+    "versions": [
+      {
+        "version": "0.0.1.0",
+        "changelog": "Registrierung: Einladungscodes, Formular, Bestätigung der E-Mail-Adresse, Button „Konto erstellen“. Genehmigung: Genehmigen und Ablehnen im Admin-Reiter, Rechte-Profile, Schritte wiederholbar. Seerr und Zahlungsstatus: Nutzer wird angelegt, E-Mail und Benachrichtigungen werden gesetzt; Willkommensmail. Benachrichtigung der Admins: Zahl-Badge, Popup, Aktivitätsprotokoll, Push über Webhook und E-Mail. Passwort vergessen per E-Mail. Aussehen: Alle öffentlichen Seiten übernehmen das Theme der Anmeldeseite.",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/dominikramachers/jellyfin-plugin-jellysignup/releases/download/v0.0.1/Jellyfin.Plugin.JellySignup_0.0.1.0.zip",
+        "checksum": "a415519ae4bffba8622e730237d9ef6b",
+        "timestamp": "2026-12-26T23:33:13Z"
+      }
+    ]
   }
 ]
