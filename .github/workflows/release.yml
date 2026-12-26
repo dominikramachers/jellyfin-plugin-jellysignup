@@ -1,0 +1,102 @@
+name: Release
+
+# Actions → Release → Run workflow (auf main). Der Workflow
+#   1. bestimmt die Version (leer = nächste Nummer nach dem letzten Tag v*),
+#   2. baut das Plugin und packt die ZIP,
+#   3. trägt die Version in CHANGELOG.md, .csproj und manifest.json ein
+#      (offene Änderungen stehen bis dahin unter "Unreleased"),
+#   4. legt den Versions-Commit auf main ab und erstellt das Release v<Version>.
+# Schlägt der Bau fehl, ist nichts auf main gelandet.
+# Ein Pre-release kommt nicht ins manifest.json, Jellyfin bietet es also nicht an.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version, z. B. 0.2.0 (leer lassen: automatisch die nächste Nummer)"
+        required: false
+        type: string
+      increase:
+        description: "Nur wenn keine Version eingetragen ist: wie weit hochzählen"
+        required: false
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+      prerelease:
+        description: "Als Pre-release markieren (nicht im Plugin-Katalog)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Plugin bauen, Version eintragen, Release anlegen
+    runs-on: ubuntu-latest
+    env:
+      INPUT_VERSION: ${{ inputs.version }}
+      INPUT_INCREASE: ${{ inputs.increase }}
+      PRE: ${{ inputs.prerelease }}
+    steps:
+      - name: Voraussetzungen prüfen
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::Der Workflow muss auf main gestartet werden, nicht auf $GITHUB_REF."
+            exit 1
+          fi
+
+      # RELEASE_TOKEN ist nur nötig, falls main später geschützt wird
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+          token: ${{ secrets.RELEASE_TOKEN || github.token }}
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Version bestimmen
+        run: |
+          set -euo pipefail
+          VERSION=$(python3 tools/release.py version "$INPUT_VERSION" --bump "$INPUT_INCREASE")
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - name: Bauen und Paket erstellen
+        run: |
+          set -euo pipefail
+          dotnet publish Jellyfin.Plugin.JellySignup/Jellyfin.Plugin.JellySignup.csproj -c Release -p:Version="$VERSION.0" -o "$RUNNER_TEMP/out"
+          python3 tools/release.py package "$VERSION" "$RUNNER_TEMP/out" "$RUNNER_TEMP/dist"
+          echo "ZIP=$RUNNER_TEMP/dist/Jellyfin.Plugin.JellySignup_$VERSION.0.zip" >> "$GITHUB_ENV"
+
+      - name: Version eintragen
+        run: |
+          set -euo pipefail
+          FLAG=""
+          if [ "$PRE" = "true" ]; then FLAG="--prerelease"; fi
+          python3 tools/release.py record "$VERSION" "$ZIP" "$RUNNER_TEMP/notes.md" $FLAG
+
+      - name: Auf main ablegen
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add CHANGELOG.md manifest.json Jellyfin.Plugin.JellySignup/Jellyfin.Plugin.JellySignup.csproj
+          git commit -m "Version $VERSION"
+          git push origin HEAD:main
+
+      - name: Release anlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          FLAG=""
+          if [ "$PRE" = "true" ]; then FLAG="--prerelease"; fi
+          gh release create "v$VERSION" "$ZIP" \
+            --repo "$GITHUB_REPOSITORY" --target "$(git rev-parse HEAD)" \
+            --title "JellySignup v$VERSION" --notes-file "$RUNNER_TEMP/notes.md" $FLAG
