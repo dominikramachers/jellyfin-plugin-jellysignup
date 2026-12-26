@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Admin-Seite** übersichtlicher: eigene Reiter für Einladungen und Profile, Einstellungen in aufklappbaren Abschnitten mit Stand auf einen Blick.
+- **Behoben**: In Auswahlfeldern rutschte der Pfeil unter den Text.
+
 ## 0.0.1
 
 - **Registrierung**: Einladungscodes, Formular, Bestätigung der E-Mail-Adresse, Button „Konto erstellen“.
