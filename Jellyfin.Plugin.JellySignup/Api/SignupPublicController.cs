@@ -26,7 +26,20 @@ public sealed class ConfirmDto
     public string? Token { get; set; }
 }
 
+public sealed class ResetRequestDto
+{
+    public string? Login { get; set; }
+}
+
+public sealed class ResetDto
+{
+    public string? Token { get; set; }
+    public string? Password { get; set; }
+}
+
 public sealed record PublicResult(string Message);
+
+public sealed record PublicInfo(string ServerName, string PrivacyNote);
 
 /// <summary>Die einzigen Endpunkte, die ohne Anmeldung erreichbar sind.</summary>
 [ApiController]
@@ -40,6 +53,8 @@ public class SignupPublicController : ControllerBase
     private readonly SignupStore _store;
     private readonly RateLimiter _limiter;
     private readonly MailService _mail;
+    private readonly NotificationService _notifications;
+    private readonly PasswordResetService _reset;
     private readonly IUserManager _users;
     private readonly ICryptoProvider _crypto;
     private readonly ILogger<SignupPublicController> _logger;
@@ -48,6 +63,8 @@ public class SignupPublicController : ControllerBase
         SignupStore store,
         RateLimiter limiter,
         MailService mail,
+        NotificationService notifications,
+        PasswordResetService reset,
         IUserManager users,
         ICryptoProvider crypto,
         ILogger<SignupPublicController> logger)
@@ -55,6 +72,8 @@ public class SignupPublicController : ControllerBase
         _store = store;
         _limiter = limiter;
         _mail = mail;
+        _notifications = notifications;
+        _reset = reset;
         _users = users;
         _crypto = crypto;
         _logger = logger;
@@ -68,11 +87,27 @@ public class SignupPublicController : ControllerBase
     [HttpGet("Confirm")]
     public ActionResult ConfirmPage() => Asset("confirm.html", "text/html");
 
+    [HttpGet("Reset")]
+    public ActionResult ResetPage() => Asset("reset.html", "text/html");
+
     [HttpGet("signup.js")]
     public ActionResult Script() => Asset("signup.js", "text/javascript");
 
+    [HttpGet("theme.js")]
+    public ActionResult Theme() => Asset("theme.js", "text/javascript");
+
     [HttpGet("signup.css")]
     public ActionResult Style() => Asset("signup.css", "text/css");
+
+    [HttpGet("client.js")]
+    public ActionResult ClientScript() => Asset("client.js", "text/javascript");
+
+    [HttpGet("Info")]
+    public ActionResult<PublicInfo> Info()
+    {
+        var cfg = Plugin.Instance!.Configuration;
+        return Ok(new PublicInfo(cfg.ServerDisplayName, cfg.PrivacyNote));
+    }
 
     [HttpPost("Register")]
     [RequestSizeLimit(8192)]
@@ -87,7 +122,7 @@ public class SignupPublicController : ControllerBase
         if (_limiter.IsBlocked("all:" + Ip, 20) || _limiter.IsBlocked("badcode:" + Ip, 5)
             || _limiter.IsBlocked("sent:" + Ip, 3) || _limiter.IsBlocked("sent:total", 30))
         {
-            return Reply(StatusCodes.Status429TooManyRequests, "Zu viele Versuche. Bitte später erneut probieren.");
+            return TooMany();
         }
 
         _limiter.Hit("all:" + Ip);
@@ -134,7 +169,7 @@ public class SignupPublicController : ControllerBase
         };
         var token = Tokens.NewToken();
 
-        switch (_store.Submit(code, request, token))
+        switch (_store.Submit(code, request, token, Math.Clamp(cfg.MaxOpenRequests, 1, 500)))
         {
             case SubmitResult.InvalidCode:
                 return BadCode();
@@ -158,7 +193,7 @@ public class SignupPublicController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "JellySignup: Bestätigungsmail konnte nicht verschickt werden");
-            _store.DeleteRequest(request.Id);
+            _store.Change(d => d.Requests.RemoveAll(r => r.Id == request.Id));
             return Reply(StatusCodes.Status503ServiceUnavailable, "Die Bestätigungs-E-Mail konnte nicht verschickt werden.");
         }
 
@@ -167,20 +202,72 @@ public class SignupPublicController : ControllerBase
 
     [HttpPost("Confirm")]
     [RequestSizeLimit(1024)]
-    public ActionResult Confirm([FromBody] ConfirmDto dto)
+    public async Task<ActionResult> Confirm([FromBody] ConfirmDto dto)
     {
         if (_limiter.IsBlocked("confirm:" + Ip, 20))
         {
-            return Reply(StatusCodes.Status429TooManyRequests, "Zu viele Versuche. Bitte später erneut probieren.");
+            return TooMany();
         }
 
         _limiter.Hit("confirm:" + Ip);
-        return _store.Confirm(dto.Token ?? string.Empty) switch
+        var (result, username) = _store.Confirm(dto.Token ?? string.Empty);
+        if (result == ConfirmResult.Ok)
+        {
+            await _notifications.NewRequestAsync(username).ConfigureAwait(false);
+        }
+
+        return result switch
         {
             ConfirmResult.Ok => Reply(StatusCodes.Status200OK, "Bestätigt. Ein Administrator prüft jetzt deine Anfrage."),
             ConfirmResult.DuplicateEmail => Reply(StatusCodes.Status409Conflict, "Für diese Adresse liegt bereits eine Anfrage vor."),
             _ => Reply(StatusCodes.Status400BadRequest, "Der Link ist ungültig oder abgelaufen.")
         };
+    }
+
+    [HttpPost("ResetRequest")]
+    [RequestSizeLimit(1024)]
+    public ActionResult ResetRequest([FromBody] ResetRequestDto dto)
+    {
+        var cfg = Plugin.Instance?.Configuration;
+        if (cfg is null || !cfg.ResetEnabled || !MailService.IsConfigured(cfg) || string.IsNullOrWhiteSpace(cfg.PublicUrl))
+        {
+            return Reply(StatusCodes.Status503ServiceUnavailable, "Das Zurücksetzen ist derzeit nicht möglich.");
+        }
+
+        if (_limiter.IsBlocked("reset:" + Ip, 3) || _limiter.IsBlocked("reset:total", 30))
+        {
+            return TooMany();
+        }
+
+        _limiter.Hit("reset:" + Ip);
+        _limiter.Hit("reset:total");
+        var login = Cut(dto.Login, 254);
+        if (login.Length > 0)
+        {
+            // Im Hintergrund, damit die Antwortzeit nichts über vorhandene Konten verrät.
+            _ = Task.Run(() => _reset.RequestAsync(login, CancellationToken.None));
+        }
+
+        return Reply(StatusCodes.Status200OK, "Falls ein passendes Konto existiert, wurde eine E-Mail verschickt.");
+    }
+
+    [HttpPost("Reset")]
+    [RequestSizeLimit(2048)]
+    public async Task<ActionResult> Reset([FromBody] ResetDto dto, CancellationToken ct)
+    {
+        if (Plugin.Instance?.Configuration.ResetEnabled != true)
+        {
+            return Reply(StatusCodes.Status503ServiceUnavailable, "Das Zurücksetzen ist derzeit nicht möglich.");
+        }
+
+        if (_limiter.IsBlocked("setpw:" + Ip, 10))
+        {
+            return TooMany();
+        }
+
+        _limiter.Hit("setpw:" + Ip);
+        var (success, message) = await _reset.ResetAsync(dto.Token ?? string.Empty, dto.Password ?? string.Empty, ct).ConfigureAwait(false);
+        return Reply(success ? StatusCodes.Status200OK : StatusCodes.Status400BadRequest, message);
     }
 
     private static string Cut(string? value, int max)
@@ -195,6 +282,8 @@ public class SignupPublicController : ControllerBase
         return Reply(StatusCodes.Status400BadRequest, "Der Einladungscode ist ungültig, abgelaufen oder verbraucht.");
     }
 
+    private ActionResult TooMany() => Reply(StatusCodes.Status429TooManyRequests, "Zu viele Versuche. Bitte später erneut probieren.");
+
     private ActionResult Reply(int status, string message) => StatusCode(status, new PublicResult(message));
 
     private ActionResult Asset(string name, string type)
@@ -206,7 +295,10 @@ public class SignupPublicController : ControllerBase
         }
 
         using var reader = new StreamReader(stream, Encoding.UTF8);
-        Response.Headers["Content-Security-Policy"] = "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+        // Stile, Schriften und Bilder wie auf der Anmeldeseite (Themes laden oft von außerhalb), Skripte nur von hier.
+        Response.Headers["Content-Security-Policy"] = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https:; "
+            + "font-src 'self' https: data:; img-src 'self' https: data: blob:; connect-src 'self'; frame-src 'self'; "
+            + "base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
         Response.Headers["X-Frame-Options"] = "DENY";
         Response.Headers["X-Content-Type-Options"] = "nosniff";
         Response.Headers["Referrer-Policy"] = "no-referrer";

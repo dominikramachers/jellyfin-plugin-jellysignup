@@ -16,6 +16,12 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
         serviceCollection.AddSingleton<SeerrClient>();
         serviceCollection.AddSingleton<LoginButton>();
         serviceCollection.AddSingleton<HashTestService>();
+        serviceCollection.AddSingleton<ActivityService>();
+        serviceCollection.AddSingleton<ApprovalService>();
+        serviceCollection.AddSingleton<PasswordResetService>();
+        serviceCollection.AddSingleton<NotificationService>();
+        serviceCollection.AddHostedService(p => p.GetRequiredService<NotificationService>());
         serviceCollection.AddHostedService<MaintenanceService>();
+        serviceCollection.AddHostedService<ClientScriptRegistration>();
     }
 }

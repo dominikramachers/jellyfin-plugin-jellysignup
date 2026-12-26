@@ -25,8 +25,11 @@
     <EmbeddedResource Include="Web\admin.html" />
     <EmbeddedResource Include="Web\signup.html" />
     <EmbeddedResource Include="Web\confirm.html" />
+    <EmbeddedResource Include="Web\reset.html" />
     <EmbeddedResource Include="Web\signup.js" />
+    <EmbeddedResource Include="Web\theme.js" />
     <EmbeddedResource Include="Web\signup.css" />
+    <EmbeddedResource Include="Web\client.js" />
   </ItemGroup>
 
 </Project>

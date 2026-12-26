@@ -18,20 +18,29 @@ public sealed class MaintenanceService : BackgroundService
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        await Task.Delay(TimeSpan.FromSeconds(20), stoppingToken).ConfigureAwait(false);
-        while (!stoppingToken.IsCancellationRequested)
+        try
         {
-            try
+            await Task.Delay(TimeSpan.FromSeconds(20), stoppingToken).ConfigureAwait(false);
+            _store.Recover();
+            while (!stoppingToken.IsCancellationRequested)
             {
-                _button.Sync(Plugin.Instance?.Configuration.RegistrationEnabled == true);
-                _store.Purge();
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "JellySignup: Wartung fehlgeschlagen");
-            }
+                try
+                {
+                    var cfg = Plugin.Instance?.Configuration;
+                    _button.Sync(cfg?.RegistrationEnabled == true, cfg?.ResetEnabled == true);
+                    _store.Purge();
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "JellySignup: Wartung fehlgeschlagen");
+                }
 
-            await Task.Delay(TimeSpan.FromHours(1), stoppingToken).ConfigureAwait(false);
+                await Task.Delay(TimeSpan.FromHours(1), stoppingToken).ConfigureAwait(false);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Server wird beendet.
         }
     }
 }
