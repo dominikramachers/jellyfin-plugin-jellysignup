@@ -51,4 +51,7 @@ echo "== Ablauf prüfen"
 cd tools/test
 npm install --no-audit --no-fund --silent
 npx playwright install --with-deps chromium > "$OUT/playwright.log" 2>&1
-OUT="$OUT" node e2e.mjs
+status=0
+OUT="$OUT" node e2e.mjs || status=$?
+OUT="$OUT" node extra.mjs || status=$?
+exit $status

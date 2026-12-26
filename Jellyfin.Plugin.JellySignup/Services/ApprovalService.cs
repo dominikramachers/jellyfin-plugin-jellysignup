@@ -1,5 +1,6 @@
 using Jellyfin.Plugin.JellySignup.Model;
 using MediaBrowser.Controller.Library;
+using MediaBrowser.Controller.Session;
 using Microsoft.Extensions.Logging;
 
 namespace Jellyfin.Plugin.JellySignup.Services;
@@ -9,6 +10,7 @@ public sealed class ApprovalService
 {
     private readonly SignupStore _store;
     private readonly IUserManager _users;
+    private readonly ISessionManager _sessions;
     private readonly SeerrClient _seerr;
     private readonly MailService _mail;
     private readonly ActivityService _activity;
@@ -17,6 +19,7 @@ public sealed class ApprovalService
     public ApprovalService(
         SignupStore store,
         IUserManager users,
+        ISessionManager sessions,
         SeerrClient seerr,
         MailService mail,
         ActivityService activity,
@@ -24,6 +27,7 @@ public sealed class ApprovalService
     {
         _store = store;
         _users = users;
+        _sessions = sessions;
         _seerr = seerr;
         _mail = mail;
         _activity = activity;
@@ -222,6 +226,10 @@ public sealed class ApprovalService
             policy.EnableLiveTvManagement = false;
             policy.InvalidLoginAttemptCount = 0;
             await _users.UpdatePolicyAsync(user.Id, policy).ConfigureAwait(false);
+
+            // Zwischen Anlegen und Setzen des Hashs hat das Konto kurz kein Passwort.
+            // Sitzungen, die in diesem Moment entstanden sein könnten, werden verworfen.
+            await _sessions.RevokeUserTokens(user.Id, string.Empty).ConfigureAwait(false);
             return user.Id;
         }
         catch

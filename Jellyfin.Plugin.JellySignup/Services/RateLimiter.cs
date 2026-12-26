@@ -1,3 +1,6 @@
+using System.Net;
+using System.Net.Sockets;
+
 namespace Jellyfin.Plugin.JellySignup.Services;
 
 /// <summary>Einfache Begrenzung im Arbeitsspeicher, gleitendes Fenster von einer Stunde.</summary>
@@ -11,7 +14,7 @@ public sealed class RateLimiter
     {
         lock (_lock)
         {
-            return Recent(key).Count >= max;
+            return Recent(Normalize(key)).Count >= max;
         }
     }
 
@@ -27,8 +30,28 @@ public sealed class RateLimiter
                 }
             }
 
-            Recent(key).Add(DateTime.UtcNow);
+            Recent(Normalize(key)).Add(DateTime.UtcNow);
         }
+    }
+
+    /// <summary>Ein IPv6-Anschluss hat meist ein ganzes /64. Schlüssel der Form "art:adresse" zählen deshalb je /64.</summary>
+    private static string Normalize(string key)
+    {
+        var split = key.IndexOf(':', StringComparison.Ordinal);
+        if (split < 0 || !IPAddress.TryParse(key[(split + 1)..], out var address)
+            || address.AddressFamily != AddressFamily.InterNetworkV6)
+        {
+            return key;
+        }
+
+        if (address.IsIPv4MappedToIPv6)
+        {
+            return key[..(split + 1)] + address.MapToIPv4();
+        }
+
+        var bytes = address.GetAddressBytes();
+        Array.Clear(bytes, 8, 8);
+        return key[..(split + 1)] + new IPAddress(bytes);
     }
 
     private List<DateTime> Recent(string key)

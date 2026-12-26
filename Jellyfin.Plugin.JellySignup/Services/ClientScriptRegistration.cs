@@ -78,8 +78,9 @@ public sealed class ClientScriptRegistration : BackgroundService
             var json = JsonSerializer.Serialize(new
             {
                 id = Plugin.PluginGuid,
-                // Das Muster ist ein regulärer Ausdruck. Ohne Anker träfe es auch "...-index-html.<hash>.chunk.js".
-                fileNamePattern = @"index\.html$",
+                // Genau dieser Schlüssel, wie beim Zahlungsstatus: File Transformation führt je Datei nur die
+                // Einträge EINES Musters aus. Ein abweichendes Muster ginge dann leer aus.
+                fileNamePattern = "index.html",
                 callbackAssembly = typeof(ClientScriptRegistration).Assembly.FullName,
                 callbackClass = typeof(ClientScriptRegistration).FullName,
                 callbackMethod = nameof(TransformIndexHtml)

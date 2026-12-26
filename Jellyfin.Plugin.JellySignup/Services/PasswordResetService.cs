@@ -73,11 +73,22 @@ public sealed class PasswordResetService
 
             var token = Tokens.NewToken();
             var userId = user.Id;
-            _store.Change(d =>
+            var issued = _store.Change(d =>
             {
+                // Höchstens ein Link je Konto in 5 Minuten, auch bei wechselnden Absenderadressen.
+                if (d.Resets.Any(r => r.UserId == userId && r.ExpiresUtc > DateTime.UtcNow.AddMinutes(25)))
+                {
+                    return false;
+                }
+
                 d.Resets.RemoveAll(r => r.UserId == userId);
                 d.Resets.Add(new ResetToken { UserId = userId, TokenHash = Tokens.Hash(token), ExpiresUtc = DateTime.UtcNow.AddMinutes(30) });
+                return true;
             });
+            if (!issued)
+            {
+                return;
+            }
 
             var cfg = Plugin.Instance!.Configuration;
             var text = "Hallo,\n\nfür dein Konto bei " + cfg.ServerDisplayName + " wurde ein neues Passwort angefordert. Der Link gilt 30 Minuten und nur einmal:\n\n"

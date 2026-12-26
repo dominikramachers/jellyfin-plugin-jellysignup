@@ -46,7 +46,7 @@ flowchart LR
 | Jellyfin 12.x | Pflicht |
 | SMTP-Postfach | Pflicht: Bestätigung, Willkommensmail, Passwort-Reset |
 | HTTPS-Adresse | Pflicht: steht in allen Links |
-| Plugin [File Transformation](https://github.com/IAmParadox27/jellyfin-plugin-file-transformation) | optional, für das Zahl-Badge |
+| Plugin [File Transformation](https://github.com/IAmParadox27/jellyfin-plugin-file-transformation) | optional: Zahl-Badge, und "Konto erstellen" öffnet im selben Tab statt in einem neuen |
 | [Seerr](https://github.com/seerr-team/seerr) | optional |
 | Plugin [Payment Tracker](https://github.com/dominikramachers/jellyfin-plugin-payment-tracker) | optional, für den Zahlungsstatus |
 
@@ -96,7 +96,8 @@ Webhook-Adresse im Plugin: `https://<dein-home-assistant>/api/webhook/<webhook_i
 - Ohne Anmeldung erreichbar sind nur die drei Formulare und ihre Schnittstellen.
 - Passwörter werden sofort mit Jellyfins Verfahren gehasht; der Hash wird nach der Entscheidung gelöscht.
 - Codes und Links sind zufällig, nur als Hash gespeichert, befristet und begrenzt nutzbar.
-- Limits je Besucheradresse; keine Auskunft darüber, ob ein Konto existiert.
+- Limits je Besucheradresse (IPv6 je /64-Netz), höchstens ein Reset-Link je Konto in 5 Minuten.
+- Keine Auskunft darüber, ob zu einer Adresse oder einem Namen ein Passwort-Reset möglich ist.
 - Genehmigte Konten bekommen nie Admin- oder Löschrechte. Kein Passwort-Reset für Admins.
 - SMTP-Passwort, Seerr-Schlüssel und Webhook liegen in einer nur für den Dienst lesbaren Datei und werden nie angezeigt.
 - Unbestätigte Anfragen verschwinden nach 24 Stunden, abgelehnte nach 30 Tagen.
@@ -104,6 +105,7 @@ Webhook-Adresse im Plugin: `https://<dein-home-assistant>/api/webhook/<webhook_i
 ## Grenzen
 
 - TV-Apps und manche Handy-Apps zeigen den Button nicht. Dort hilft der Einladungslink im Browser.
+- Wer einen gültigen Einladungscode hat, erfährt, ob ein Benutzername schon vergeben ist.
 - Zahlungsstatus wird von der Admin-Seite angelegt, also nur, wenn dort genehmigt wird.
 - Vor dem Deinstallieren *Registrierung aktiv* und *Passwort vergessen* ausschalten, damit Button und Link verschwinden.
 
