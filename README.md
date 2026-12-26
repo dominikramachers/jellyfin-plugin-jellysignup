@@ -2,7 +2,7 @@
 
 Jellyfin-Plugin (ab 12.0) für die Selbstregistrierung mit Einladungscode und Admin-Genehmigung. Die Nutzerverwaltung bleibt in Jellyfin; das Plugin zeigt unter **Registrierung** nur Anfragen und Einstellungen.
 
-## Stand: Etappe 1 (noch nicht gebaut oder getestet)
+## Stand: Etappe 1 (baut, noch nicht getestet)
 
 - Einladungscodes, Registrierungsformular, E-Mail-Bestätigung
 - Button "Konto erstellen" über den Login-Disclaimer
@@ -11,9 +11,18 @@ Jellyfin-Plugin (ab 12.0) für die Selbstregistrierung mit Einladungscode und Ad
 
 Genehmigen, Benachrichtigungen, Seerr-Einrichtung und Passwort-Reset folgen.
 
-## Bauen
+## Bauen und veröffentlichen
 
-`docs/build.yml` nach `.github/workflows/build.yml` kopieren.
+Die Workflows liegen als Vorlage in `docs/` und gehören nach `.github/workflows/`.
+
+- **Build** läuft bei jedem Push.
+- **Release**: Actions → Release → Run workflow. Version leer lassen zählt automatisch hoch. Änderungen vorher im `CHANGELOG.md` unter "Unreleased" eintragen.
+
+Plugin-Katalog (Repository muss öffentlich sein):
+
+```
+https://raw.githubusercontent.com/dominikramachers/jellyfin-plugin-jellysignup/main/manifest.json
+```
 
 ## Hinweis
 

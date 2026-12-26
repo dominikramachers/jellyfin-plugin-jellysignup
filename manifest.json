@@ -1,0 +1,11 @@
+[
+  {
+    "guid": "b3e1d9c4-6a2f-4c7b-9d58-2f1a7e0c4b91",
+    "name": "JellySignup",
+    "description": "Selbstregistrierung mit Einladungscode und Admin-Genehmigung",
+    "overview": "Selbstregistrierung mit Einladungscode und Admin-Genehmigung",
+    "owner": "dominikramachers",
+    "category": "General",
+    "versions": []
+  }
+]
