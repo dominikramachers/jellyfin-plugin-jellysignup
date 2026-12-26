@@ -2,7 +2,9 @@
 
 ## Unreleased
 
-- **Registrierung**: Einladungscodes, Formular und Bestätigung der E-Mail-Adresse.
-- **Anmeldeseite**: Button „Konto erstellen“.
-- **Admin-Seite**: Anfragen und Einstellungen, SMTP-Übernahme aus Seerr, Testmail und Passwort-Test.
-- **Hinweis**: Anfragen genehmigen ist noch nicht möglich.
+- **Registrierung**: Einladungscodes, Formular, Bestätigung der E-Mail-Adresse, Button „Konto erstellen“.
+- **Genehmigung**: Genehmigen und Ablehnen im Admin-Reiter, Rechte-Profile, Schritte wiederholbar.
+- **Seerr und Zahlungsstatus**: Nutzer wird angelegt, E-Mail und Benachrichtigungen werden gesetzt; Willkommensmail.
+- **Benachrichtigung der Admins**: Zahl-Badge, Popup, Aktivitätsprotokoll, Push über Webhook und E-Mail.
+- **Passwort vergessen** per E-Mail.
+- **Aussehen**: Alle öffentlichen Seiten übernehmen das Theme der Anmeldeseite.
