@@ -9,6 +9,14 @@
     "imageUrl": "https://cdn.jsdelivr.net/gh/dominikramachers/jellyfin-plugin-jellysignup@main/assets/logo.svg",
     "versions": [
       {
+        "version": "0.0.2.0",
+        "changelog": "Admin-Seite übersichtlicher: eigene Reiter für Einladungen und Profile, Einstellungen in aufklappbaren Abschnitten mit Stand auf einen Blick. Behoben: In Auswahlfeldern rutschte der Pfeil unter den Text.",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/dominikramachers/jellyfin-plugin-jellysignup/releases/download/v0.0.2/Jellyfin.Plugin.JellySignup_0.0.2.0.zip",
+        "checksum": "4fc26ff6d3da88af91cb0e410c98652d",
+        "timestamp": "2026-12-26T23:52:02Z"
+      },
+      {
         "version": "0.0.1.0",
         "changelog": "Registrierung: Einladungscodes, Formular, Bestätigung der E-Mail-Adresse, Button „Konto erstellen“. Genehmigung: Genehmigen und Ablehnen im Admin-Reiter, Rechte-Profile, Schritte wiederholbar. Seerr und Zahlungsstatus: Nutzer wird angelegt, E-Mail und Benachrichtigungen werden gesetzt; Willkommensmail. Benachrichtigung der Admins: Zahl-Badge, Popup, Aktivitätsprotokoll, Push über Webhook und E-Mail. Passwort vergessen per E-Mail. Aussehen: Alle öffentlichen Seiten übernehmen das Theme der Anmeldeseite.",
         "targetAbi": "12.0.0.0",

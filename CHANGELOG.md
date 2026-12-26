@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.0.2
+
 - **Admin-Seite** übersichtlicher: eigene Reiter für Einladungen und Profile, Einstellungen in aufklappbaren Abschnitten mit Stand auf einen Blick.
 - **Behoben**: In Auswahlfeldern rutschte der Pfeil unter den Text.
 
