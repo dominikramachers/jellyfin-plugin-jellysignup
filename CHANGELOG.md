@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Anmeldeseite** ohne Kopfleiste: Der Hintergrund füllt den ganzen Bildschirm, wie auf der Reset-Seite.
+
 ## 0.0.5
 
 - **Nachrichtenfeld** für die Admins im Registrierungsformular ist höher.
