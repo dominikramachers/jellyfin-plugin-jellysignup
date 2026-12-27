@@ -9,6 +9,14 @@
     "imageUrl": "https://cdn.jsdelivr.net/gh/dominikramachers/jellyfin-plugin-jellysignup@main/assets/cover.svg",
     "versions": [
       {
+        "version": "0.0.4.0",
+        "changelog": "Behoben: Mit SleekFin waren die Eingabefelder auf Anmelde-, Registrierungs- und Reset-Seite nur 26 px hoch. Behoben: Das Plugin-Bild in Jellyfin war zu groß und oben und unten abgeschnitten.",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/dominikramachers/jellyfin-plugin-jellysignup/releases/download/v0.0.4/Jellyfin.Plugin.JellySignup_0.0.4.0.zip",
+        "checksum": "fab4bb79ba9826fc577971aa0173d7d9",
+        "timestamp": "2026-12-27T01:01:04Z"
+      },
+      {
         "version": "0.0.3.0",
         "changelog": "Anmeldeseite als Glas-Karte mit Splashscreen als Hintergrund und eigenem Logo aus Jellyfin Enhanced, abschaltbar. Registrierung und Passwort-Reset sehen genauso aus. Behoben: „Passwort vergessen“ konnte doppelt erscheinen.",
         "targetAbi": "12.0.0.0",

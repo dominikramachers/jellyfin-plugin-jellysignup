@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.0.4
+
 - **Behoben**: Mit SleekFin waren die Eingabefelder auf Anmelde-, Registrierungs- und Reset-Seite nur 26 px hoch.
 - **Behoben**: Das Plugin-Bild in Jellyfin war zu groß und oben und unten abgeschnitten.
 
