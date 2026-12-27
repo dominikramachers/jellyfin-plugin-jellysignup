@@ -7,6 +7,12 @@
     var open = 0, lastUser = null, isAdmin = false, lastFetch = 0;
     var TARGETS = '.headerUserButton, button[aria-controls="app-user-menu"], a[href*="configurationpage?name=JellySignup"]';
 
+    // Bietet die Anmeldeseite unseren Reset an, verschwindet Jellyfins eigener Knopf, auch wenn das eigene
+    // CSS in diesem Tab noch nicht neu geladen ist. Sonst stünde "Passwort vergessen" doppelt da.
+    var style = document.createElement('style');
+    style.textContent = '#loginPage#loginPage:has(a[href="../JellySignup/Reset"]) .btnForgotPassword{display:none!important}';
+    document.head.appendChild(style);
+
     // Jellyfin öffnet Links im Anmeldehinweis in einem neuen Tab. Unsere sollen im selben bleiben.
     document.addEventListener('click', function (e) {
         var link = e.target.closest && e.target.closest('a[href^="../JellySignup/"]');

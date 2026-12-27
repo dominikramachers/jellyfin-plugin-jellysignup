@@ -27,7 +27,11 @@ public sealed class MaintenanceService : BackgroundService
                 try
                 {
                     var cfg = Plugin.Instance?.Configuration;
-                    _button.Sync(cfg?.RegistrationEnabled == true, cfg?.ResetEnabled == true);
+                    if (cfg is not null)
+                    {
+                        _button.Sync(cfg);
+                    }
+
                     _store.Purge();
                 }
                 catch (Exception ex)

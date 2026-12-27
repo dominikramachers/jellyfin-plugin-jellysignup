@@ -30,6 +30,7 @@
     <EmbeddedResource Include="Web\theme.js" />
     <EmbeddedResource Include="Web\signup.css" />
     <EmbeddedResource Include="Web\client.js" />
+    <EmbeddedResource Include="Web\login.css" />
   </ItemGroup>
 
 </Project>

@@ -5,7 +5,7 @@ using MediaBrowser.Model.Branding;
 
 namespace Jellyfin.Plugin.JellySignup.Services;
 
-/// <summary>Pflegt die markierten Blöcke im Login-Disclaimer (Button, Link) und im eigenen CSS.</summary>
+/// <summary>Pflegt die markierten Blöcke im Login-Disclaimer (Button, Link) und im eigenen CSS (Design).</summary>
 public sealed class LoginButton
 {
     private const string Start = "<!-- jellysignup:start -->";
@@ -20,7 +20,7 @@ public sealed class LoginButton
         "<div style=\"text-align:center;margin-top:1em\"><a href=\"../JellySignup/Reset\" class=\"button-link emby-button\">Passwort vergessen?</a></div>";
 
     // Jellyfins eigener Knopf schreibt eine PIN-Datei auf den Server und hilft externen Nutzern nicht.
-    private const string CssBlock = CssStart + "\n#loginPage .btnForgotPassword { display: none !important; }\n" + CssEnd;
+    private const string HideForgot = "#loginPage#loginPage .btnForgotPassword { display: none !important; }";
 
     private readonly IServerConfigurationManager _config;
 
@@ -29,23 +29,44 @@ public sealed class LoginButton
         _config = config;
     }
 
-    public void Sync(bool signup, bool reset)
+    /// <summary>Eigenes Logo aus Jellyfin Enhanced, sofern dort eines hochgeladen wurde.</summary>
+    public string? LogoFile()
+    {
+        var dir = Path.Combine(_config.ApplicationPaths.PluginConfigurationsPath, "Jellyfin.Plugin.JellyfinEnhanced", "custom_branding");
+        return new[] { "banner-light.png", "icon-transparent.png" }
+            .Select(name => Path.Combine(dir, name))
+            .FirstOrDefault(File.Exists);
+    }
+
+    public void Sync(PluginConfiguration cfg)
     {
         var branding = _config.GetConfiguration<BrandingOptions>("branding");
         var parts = new List<string>();
-        if (signup)
+        if (cfg.RegistrationEnabled)
         {
             parts.Add(Button);
         }
 
-        if (reset)
+        if (cfg.ResetEnabled)
         {
             parts.Add(ResetLink);
         }
 
+        var rules = new List<string>();
+        if (cfg.LoginDesign)
+        {
+            rules.Add(Design(branding.SplashscreenEnabled));
+        }
+
+        if (cfg.ResetEnabled)
+        {
+            rules.Add(HideForgot);
+        }
+
         var block = parts.Count == 0 ? string.Empty : Start + "\n" + string.Join('\n', parts) + "\n" + End;
+        var cssBlock = rules.Count == 0 ? string.Empty : CssStart + "\n" + string.Join('\n', rules) + "\n" + CssEnd;
         var disclaimer = Replace(branding.LoginDisclaimer, Start, End, block);
-        var css = Replace(branding.CustomCss, CssStart, CssEnd, reset ? CssBlock : string.Empty);
+        var css = Replace(branding.CustomCss, CssStart, CssEnd, cssBlock);
         if (disclaimer == (branding.LoginDisclaimer ?? string.Empty) && css == (branding.CustomCss ?? string.Empty))
         {
             return;
@@ -54,6 +75,27 @@ public sealed class LoginButton
         branding.LoginDisclaimer = disclaimer;
         branding.CustomCss = css;
         _config.SaveConfiguration("branding", branding);
+    }
+
+    // Adressen relativ zu /web/, damit auch eine Basis-URL funktioniert.
+    private string Design(bool splash)
+    {
+        var variables = new List<string>();
+        if (splash)
+        {
+            variables.Add("--jsu-splash: url(\"../Branding/Splashscreen\");");
+        }
+
+        var logo = LogoFile();
+        if (logo is not null)
+        {
+            variables.Add("--jsu-logo-on: \"\";");
+            variables.Add("--jsu-logo: url(\"../JellySignup/Logo?v=" + File.GetLastWriteTimeUtc(logo).Ticks + "\");");
+        }
+
+        using var stream = typeof(Plugin).Assembly.GetManifestResourceStream(typeof(Plugin).Namespace + ".Web.login.css")!;
+        using var reader = new StreamReader(stream);
+        return ":root { " + string.Join(' ', variables) + " }\n" + reader.ReadToEnd().Trim();
     }
 
     // Vorhandener Text bleibt erhalten, ersetzt wird nur der eigene Block.

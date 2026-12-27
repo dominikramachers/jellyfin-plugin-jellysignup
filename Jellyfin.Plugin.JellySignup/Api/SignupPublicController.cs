@@ -55,6 +55,7 @@ public class SignupPublicController : ControllerBase
     private readonly MailService _mail;
     private readonly NotificationService _notifications;
     private readonly PasswordResetService _reset;
+    private readonly LoginButton _button;
     private readonly IUserManager _users;
     private readonly ICryptoProvider _crypto;
     private readonly ILogger<SignupPublicController> _logger;
@@ -65,6 +66,7 @@ public class SignupPublicController : ControllerBase
         MailService mail,
         NotificationService notifications,
         PasswordResetService reset,
+        LoginButton button,
         IUserManager users,
         ICryptoProvider crypto,
         ILogger<SignupPublicController> logger)
@@ -74,6 +76,7 @@ public class SignupPublicController : ControllerBase
         _mail = mail;
         _notifications = notifications;
         _reset = reset;
+        _button = button;
         _users = users;
         _crypto = crypto;
         _logger = logger;
@@ -101,6 +104,21 @@ public class SignupPublicController : ControllerBase
 
     [HttpGet("client.js")]
     public ActionResult ClientScript() => Asset("client.js", "text/javascript");
+
+    /// <summary>Logo für die Karte auf der Anmeldeseite. Der Pfad ist fest, nichts davon kommt aus der Anfrage.</summary>
+    [HttpGet("Logo")]
+    public ActionResult Logo()
+    {
+        var path = _button.LogoFile();
+        if (path is null)
+        {
+            return NotFound();
+        }
+
+        Response.Headers["X-Content-Type-Options"] = "nosniff";
+        Response.Headers["Cache-Control"] = "public, max-age=3600";
+        return PhysicalFile(path, "image/png");
+    }
 
     [HttpGet("Info")]
     public ActionResult<PublicInfo> Info()

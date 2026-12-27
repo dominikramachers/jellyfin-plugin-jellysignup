@@ -15,6 +15,9 @@ public class PluginConfiguration : BasePluginConfiguration
 
     public bool ResetEnabled { get; set; }
 
+    /// <summary>Anmeldeseite (und damit auch die eigenen Seiten) als Glas-Karte gestalten.</summary>
+    public bool LoginDesign { get; set; } = true;
+
     /// <summary>Feste öffentliche Adresse für alle Links in E-Mails, nie aus der Anfrage übernommen.</summary>
     public string PublicUrl { get; set; } = string.Empty;
 
