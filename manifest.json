@@ -9,6 +9,14 @@
     "imageUrl": "https://cdn.jsdelivr.net/gh/dominikramachers/jellyfin-plugin-jellysignup@main/assets/logo.svg",
     "versions": [
       {
+        "version": "0.0.3.0",
+        "changelog": "Anmeldeseite als Glas-Karte mit Splashscreen als Hintergrund und eigenem Logo aus Jellyfin Enhanced, abschaltbar. Registrierung und Passwort-Reset sehen genauso aus. Behoben: „Passwort vergessen“ konnte doppelt erscheinen.",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/dominikramachers/jellyfin-plugin-jellysignup/releases/download/v0.0.3/Jellyfin.Plugin.JellySignup_0.0.3.0.zip",
+        "checksum": "7affeaf3ae5445a9010e3e34c25d6dfd",
+        "timestamp": "2026-12-27T00:45:14Z"
+      },
+      {
         "version": "0.0.2.0",
         "changelog": "Admin-Seite übersichtlicher: eigene Reiter für Einladungen und Profile, Einstellungen in aufklappbaren Abschnitten mit Stand auf einen Blick. Behoben: In Auswahlfeldern rutschte der Pfeil unter den Text.",
         "targetAbi": "12.0.0.0",

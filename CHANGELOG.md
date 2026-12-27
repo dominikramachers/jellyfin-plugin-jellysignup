@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.0.3
+
 - **Anmeldeseite** als Glas-Karte mit Splashscreen als Hintergrund und eigenem Logo aus Jellyfin Enhanced, abschaltbar. Registrierung und Passwort-Reset sehen genauso aus.
 - **Behoben**: „Passwort vergessen“ konnte doppelt erscheinen.
 
