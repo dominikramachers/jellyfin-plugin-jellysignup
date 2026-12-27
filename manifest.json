@@ -6,7 +6,7 @@
     "overview": "Selbstregistrierung mit Einladungscode und Admin-Genehmigung",
     "owner": "dominikramachers",
     "category": "General",
-    "imageUrl": "https://cdn.jsdelivr.net/gh/dominikramachers/jellyfin-plugin-jellysignup@main/assets/logo.svg",
+    "imageUrl": "https://cdn.jsdelivr.net/gh/dominikramachers/jellyfin-plugin-jellysignup@main/assets/cover.svg",
     "versions": [
       {
         "version": "0.0.3.0",
