@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.0.6
+
 - **Anmeldeseite** ohne Kopfleiste: Der Hintergrund füllt den ganzen Bildschirm, wie auf der Reset-Seite.
 
 ## 0.0.5
