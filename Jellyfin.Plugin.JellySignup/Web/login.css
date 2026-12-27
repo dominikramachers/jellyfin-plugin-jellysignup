@@ -1,5 +1,8 @@
 /* jellysignup-design: Anmeldeseite als Glas-Karte. Die Variablen --jsu-* setzt LoginButton. */
 #loginPage#loginPage:not(.hide) { display: flex; flex-direction: column; background: linear-gradient(180deg, rgba(8,10,16,.5), rgba(8,10,16,.82)), var(--jsu-splash, none) center / cover no-repeat, #0b0d12 !important; }
+/* Ohne Kopfleiste, wie die Reset-Seite. Gilt nur, solange die Anmeldeseite sichtbar ist. */
+html:has(#loginPage:not(.hide)) :is(.skinHeader, header.MuiAppBar-root) { display: none !important; }
+html #loginPage#loginPage:not(.hide) { top: 0 !important; padding-top: 16px !important; }
 #loginPage#loginPage > .padded-bottom-page { box-sizing: border-box; flex: 0 0 auto; width: calc(100% - 32px) !important; max-width: 440px !important; margin: auto !important; padding: 28px 32px 24px !important; background: rgba(18,18,22,.7); border: 1px solid rgba(255,255,255,.1); border-radius: 22px; box-shadow: 0 24px 60px rgba(0,0,0,.55); -webkit-backdrop-filter: blur(20px) saturate(140%); backdrop-filter: blur(20px) saturate(140%); }
 #loginPage#loginPage > .padded-bottom-page::before { content: var(--jsu-logo-on, none); display: block; height: 84px; margin: 0 0 14px; background: var(--jsu-logo, none) center / contain no-repeat; }
 #loginPage#loginPage .visualLoginForm, #loginPage#loginPage > .padded-bottom-page > form, #loginPage#loginPage .readOnlyContent { max-width: none; }

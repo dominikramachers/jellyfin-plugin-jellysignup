@@ -54,4 +54,5 @@ npx playwright install --with-deps chromium > "$OUT/playwright.log" 2>&1
 status=0
 OUT="$OUT" node e2e.mjs || status=$?
 OUT="$OUT" node extra.mjs || status=$?
+OUT="$OUT" node header.mjs || status=$?
 exit $status
