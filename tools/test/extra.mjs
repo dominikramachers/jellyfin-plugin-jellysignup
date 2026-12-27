@@ -34,7 +34,8 @@ const isHigh = (heights) => heights.length > 0 && heights.every((h) => Math.abs(
 // Prüft das Tab-Symbol: ohne eigenes das von Jellyfin, sonst das aus Jellyfin Enhanced.
 async function favicon() {
   const fallback = await fetch(`${JF}/JellySignup/Favicon`);
-  check('Ohne eigenes Favicon kommt das von Jellyfin', fallback.status === 200 && fallback.url.endsWith('/web/favicon.ico'), `HTTP ${fallback.status}, ${fallback.url}`);
+  const size = (await fallback.arrayBuffer()).byteLength;
+  check('Ohne eigenes Favicon kommt das von Jellyfin', fallback.status === 200 && fallback.headers.get('content-type') === 'image/x-icon' && size > 100, `HTTP ${fallback.status}, ${size} Bytes`);
   execFileSync('docker', ['exec', 'jsu-jellyfin', 'sh', '-c', `mkdir -p ${LOGO_DIR} && echo ${PNG} | base64 -d > ${LOGO_DIR}/favicon.ico`]);
   const own = await fetch(`${JF}/JellySignup/Favicon`);
   const same = Buffer.from(await own.arrayBuffer()).equals(Buffer.from(PNG, 'base64'));
