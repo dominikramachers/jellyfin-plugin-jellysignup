@@ -110,14 +110,15 @@ public class SignupPublicController : ControllerBase
     public ActionResult Logo()
     {
         var path = _button.LogoFile();
-        if (path is null)
-        {
-            return NotFound();
-        }
+        return path is null ? NotFound() : BrandingImage(path, "image/png");
+    }
 
-        Response.Headers["X-Content-Type-Options"] = "nosniff";
-        Response.Headers["Cache-Control"] = "public, max-age=3600";
-        return PhysicalFile(path, "image/png");
+    /// <summary>Symbol für den Browser-Tab: aus Jellyfin Enhanced, sonst das von Jellyfin.</summary>
+    [HttpGet("Favicon")]
+    public ActionResult Favicon()
+    {
+        var path = _button.FaviconFile();
+        return path is null ? Redirect("../web/favicon.ico") : BrandingImage(path, "image/x-icon");
     }
 
     [HttpGet("Info")]
@@ -303,6 +304,13 @@ public class SignupPublicController : ControllerBase
     private ActionResult TooMany() => Reply(StatusCodes.Status429TooManyRequests, "Zu viele Versuche. Bitte später erneut probieren.");
 
     private ActionResult Reply(int status, string message) => StatusCode(status, new PublicResult(message));
+
+    private ActionResult BrandingImage(string path, string type)
+    {
+        Response.Headers["X-Content-Type-Options"] = "nosniff";
+        Response.Headers["Cache-Control"] = "public, max-age=3600";
+        return PhysicalFile(path, type);
+    }
 
     private ActionResult Asset(string name, string type)
     {

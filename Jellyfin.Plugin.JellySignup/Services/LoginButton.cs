@@ -30,10 +30,16 @@ public sealed class LoginButton
     }
 
     /// <summary>Eigenes Logo aus Jellyfin Enhanced, sofern dort eines hochgeladen wurde.</summary>
-    public string? LogoFile()
+    public string? LogoFile() => BrandingFile("banner-light.png", "icon-transparent.png");
+
+    /// <summary>Eigenes Favicon aus Jellyfin Enhanced, sofern dort eines hochgeladen wurde.</summary>
+    public string? FaviconFile() => BrandingFile("favicon.ico");
+
+    // Die Dateinamen sind fest, der erste vorhandene zählt.
+    private string? BrandingFile(params string[] names)
     {
         var dir = Path.Combine(_config.ApplicationPaths.PluginConfigurationsPath, "Jellyfin.Plugin.JellyfinEnhanced", "custom_branding");
-        return new[] { "banner-light.png", "icon-transparent.png" }
+        return names
             .Select(name => Path.Combine(dir, name))
             .FirstOrDefault(File.Exists);
     }
