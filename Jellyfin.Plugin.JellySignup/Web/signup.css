@@ -10,6 +10,8 @@ html body #reactRoot .mainAnimatedPages #loginPage.jsu-page { position: relative
 .jsu-header { pointer-events: none; }
 .jsu-header .headerButton, .jsu-header .headerRight, .jsu-header .headerTabs, .jsu-header .sectionTabs, .jsu-header .headerLeft > button { visibility: hidden !important; }
 textarea.emby-input { resize: vertical; width: 100%; box-sizing: border-box; }
+/* Themes geben .emby-input eine feste Höhe, das Nachrichtenfeld wäre sonst nur eine Zeile hoch. */
+#loginPage#loginPage.jsu-page textarea.emby-input { min-height: 132px !important; max-height: none !important; padding: 10px 14px !important; line-height: 1.4; border-radius: 12px; }
 .jsu-result { min-height: 1.5em; font-weight: 600; }
 .jsu-result.ok { color: #66bb6a; }
 .jsu-result.err { color: #ef5350; }

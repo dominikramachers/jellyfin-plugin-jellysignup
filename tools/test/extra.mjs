@@ -31,6 +31,21 @@ const fieldHeights = (page) => page.evaluate(() => [...document.querySelectorAll
   .map((n) => Math.round(n.getBoundingClientRect().height)));
 const isHigh = (heights) => heights.length > 0 && heights.every((h) => Math.abs(h - 44) <= 2);
 
+// Prüft das Tab-Symbol: ohne eigenes das von Jellyfin, sonst das aus Jellyfin Enhanced.
+async function favicon() {
+  const fallback = await fetch(`${JF}/JellySignup/Favicon`);
+  const size = (await fallback.arrayBuffer()).byteLength;
+  check('Ohne eigenes Favicon kommt das von Jellyfin', fallback.status === 200 && fallback.headers.get('content-type') === 'image/x-icon' && size > 100, `HTTP ${fallback.status}, ${size} Bytes`);
+  execFileSync('docker', ['exec', 'jsu-jellyfin', 'sh', '-c', `mkdir -p ${LOGO_DIR} && echo ${PNG} | base64 -d > ${LOGO_DIR}/favicon.ico`]);
+  const own = await fetch(`${JF}/JellySignup/Favicon`);
+  const same = Buffer.from(await own.arrayBuffer()).equals(Buffer.from(PNG, 'base64'));
+  check('Favicon aus Jellyfin Enhanced wird ausgeliefert', own.status === 200 && own.headers.get('content-type') === 'image/x-icon' && same, `HTTP ${own.status}`);
+  for (const name of ['Signup', 'Confirm', 'Reset']) {
+    const html = await (await fetch(`${JF}/JellySignup/${name}`)).text();
+    check(`Seite ${name} bindet das Favicon ein`, html.includes('<link rel="icon" href="Favicon">'));
+  }
+}
+
 // Misst die gestaltete Anmeldeseite an Desktop und Handy und schaltet das Design einmal ab.
 async function loginDesign(auth) {
   const put = async (over) => (await send(`${JF}/JellySignup/Admin/Settings`, 'PUT', { ...SETTINGS, ...over }, auth)).json();
@@ -86,6 +101,8 @@ async function loginDesign(auth) {
       await sleep(1000);
       const signupFields = await fieldHeights(s);
       check(`${label}: Felder der Registrierung 44 px hoch`, isHigh(signupFields), `${signupFields.join(', ')} px`);
+      const message = Math.round((await s.locator('#fMsg').boundingBox())?.height ?? 0);
+      check(`${label}: Nachrichtenfeld mehrzeilig`, message >= 130, `${message} px hoch`);
       await context.close();
     }
   } finally {
@@ -168,6 +185,9 @@ try {
   await sleep(5000);
   const after = await resetMails();
   check('Höchstens ein Reset-Link je Konto in 5 Minuten', again.status === 200 && after === before, `HTTP ${again.status}, ${after} Mail(s)`);
+
+  log('\n## Favicon\n');
+  await favicon();
 
   log('\n## Anmeldeseite\n');
   await loginDesign(auth);
