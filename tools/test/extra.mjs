@@ -1,11 +1,19 @@
 // Ergänzende Prüfungen nach dem großen Ablauf (e2e.mjs); hängt an denselben Bericht an.
 import { appendFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { chromium } from 'playwright';
 
 const OUT = process.env.OUT;
 const JF = 'http://127.0.0.1:8096';
 const MAIL = 'http://127.0.0.1:8025';
 const CLIENT = 'MediaBrowser Client="e2e", Device="e2e", DeviceId="e2e-extra", Version="1"';
+const SETTINGS = {
+  Enabled: false, ResetEnabled: true, PublicUrl: 'https://jellyfin.test.local', ServerDisplayName: 'Testserver',
+  SmtpHost: '127.0.0.1', SmtpPort: 1025, SmtpSecurity: 'none', SmtpFrom: 'noreply@test.local', SmtpSenderName: 'Testserver', MaxOpenRequests: 25
+};
+// Ein Bildpunkt als Ersatz für ein in Jellyfin Enhanced hochgeladenes Logo.
+const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+const LOGO_DIR = '/config/plugins/configurations/Jellyfin.Plugin.JellyfinEnhanced/custom_branding';
 
 let failed = 0;
 const log = (line) => { console.log(line); appendFileSync(`${OUT}/report.md`, line + '\n'); };
@@ -17,6 +25,65 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const send = (url, method, body, headers = {}) => fetch(url, { method, headers: { 'Content-Type': 'application/json', Authorization: CLIENT, ...headers }, body: JSON.stringify(body) });
 const resetMails = async () => ((await (await fetch(`${MAIL}/api/v1/messages?limit=100`)).json()).messages ?? [])
   .filter((m) => m.Subject.includes('zurücksetzen') && m.To.some((t) => t.Address === 'max@test.local')).length;
+
+// Misst die gestaltete Anmeldeseite an Desktop und Handy und schaltet das Design einmal ab.
+async function loginDesign(auth) {
+  const put = async (over) => (await send(`${JF}/JellySignup/Admin/Settings`, 'PUT', { ...SETTINGS, ...over }, auth)).json();
+  const css = async () => (await (await fetch(`${JF}/Branding/Configuration`)).json()).CustomCss ?? '';
+
+  check('Ohne hochgeladenes Logo liefert /Logo nichts', (await fetch(`${JF}/JellySignup/Logo`)).status === 404);
+  execFileSync('docker', ['exec', 'jsu-jellyfin', 'sh', '-c', `mkdir -p ${LOGO_DIR} && echo ${PNG} | base64 -d > ${LOGO_DIR}/banner-light.png`]);
+  const saved = await put({ Enabled: true });
+  const logo = await fetch(`${JF}/JellySignup/Logo`);
+  check('Logo aus Jellyfin Enhanced wird ausgeliefert', saved.Success === true && logo.status === 200 && logo.headers.get('content-type') === 'image/png', `HTTP ${logo.status}`);
+
+  const browser = await chromium.launch();
+  try {
+    for (const [label, viewport, shot] of [['Desktop', { width: 1280, height: 900 }, 'design-anmeldung'], ['Handy', { width: 390, height: 844 }, 'design-handy']]) {
+      const context = await browser.newContext({ locale: 'de-DE', viewport });
+      const p = await context.newPage();
+      await p.goto(`${JF}/web/index.html#/login`);
+      await p.waitForSelector('#loginPage a[href="../JellySignup/Signup"]', { timeout: 60000 });
+      await sleep(2000);
+      if (!(await p.isVisible('#txtManualName'))) await p.click('#loginPage .btnManual');
+      await sleep(1000);
+      const m = await p.evaluate(() => {
+        const q = (s) => document.querySelector('#loginPage ' + s);
+        const card = document.querySelector('#loginPage>.padded-bottom-page');
+        const width = (n) => (n && n.getClientRects().length ? Math.round(n.getBoundingClientRect().width) : 0);
+        const forgot = [...document.querySelectorAll('#loginPage a, #loginPage button')]
+          .filter((n) => n.getClientRects().length && /Passwort vergessen/.test(n.textContent));
+        return {
+          radius: getComputedStyle(card).borderTopLeftRadius,
+          card: width(card),
+          logo: getComputedStyle(card, '::before').backgroundImage,
+          forgot: forgot.length,
+          own: forgot.every((n) => n.getAttribute('href') === '../JellySignup/Reset'),
+          submit: width(q('.manualLoginForm .button-submit')),
+          signup: width(q('a[href="../JellySignup/Signup"]')),
+          quick: width(q('.btnQuick')),
+          scroll: document.documentElement.scrollWidth,
+          view: innerWidth
+        };
+      });
+      check(`${label}: Anmeldung als Karte`, m.radius === '22px' && m.card <= 440 && m.scroll <= m.view + 1, `Ecken ${m.radius}, Karte ${m.card} px, Seite ${m.scroll} von ${m.view} px`);
+      check(`${label}: Logo in der Karte`, m.logo.includes('JellySignup/Logo'), m.logo.slice(0, 120));
+      check(`${label}: "Passwort vergessen" genau einmal`, m.forgot === 1 && m.own, `${m.forgot}-mal sichtbar`);
+      check(`${label}: "Konto erstellen" so breit wie "Einloggen"`, m.submit > 0 && Math.abs(m.signup - m.submit) <= 2, `${m.signup} / ${m.submit} px`);
+      check(`${label}: Quick Connect so breit wie "Einloggen"`, m.quick === 0 || Math.abs(m.quick - m.submit) <= 2, `${m.quick} / ${m.submit} px`);
+      await p.screenshot({ path: `${OUT}/${shot}.png`, fullPage: true });
+      await context.close();
+    }
+  } finally {
+    await browser.close();
+  }
+
+  await put({ Enabled: true, LoginDesign: false });
+  const off = await css();
+  check('Design abschaltbar, Ausblenden bleibt', !off.includes('jellysignup-design') && off.includes('btnForgotPassword'));
+  await put({ Enabled: true, LoginDesign: true });
+  check('Design wieder an', (await css()).includes('jellysignup-design'));
+}
 
 // Klickt die Admin-Seite einmal ganz durch.
 async function adminPage() {
@@ -60,6 +127,7 @@ async function adminPage() {
 
     await tab('Einstellungen');
     check('Abschnitte anfangs zugeklappt bis auf Allgemein', await root.locator('#sPublicUrl').isVisible() && await root.locator('#sHost').isHidden());
+    check('Schalter für das Design ist an', await root.locator('#sDesign').isChecked());
     await p.screenshot({ path: `${OUT}/admin-einstellungen.png`, fullPage: true });
     await root.locator('summary', { hasText: 'E-Mail (SMTP)' }).click();
     check('Abschnitt E-Mail lässt sich aufklappen', await root.locator('#sHost').isVisible());
@@ -77,10 +145,7 @@ try {
 
   const login = await (await send(`${JF}/Users/AuthenticateByName`, 'POST', { Username: 'admin', Pw: 'Admin-Test-Passwort-1' })).json();
   const auth = { Authorization: `${CLIENT}, Token="${login.AccessToken}"` };
-  const saved = await (await send(`${JF}/JellySignup/Admin/Settings`, 'PUT', {
-    Enabled: false, ResetEnabled: true, PublicUrl: 'https://jellyfin.test.local', ServerDisplayName: 'Testserver',
-    SmtpHost: '127.0.0.1', SmtpPort: 1025, SmtpSecurity: 'none', SmtpFrom: 'noreply@test.local', SmtpSenderName: 'Testserver', MaxOpenRequests: 25
-  }, auth)).json();
+  const saved = await (await send(`${JF}/JellySignup/Admin/Settings`, 'PUT', SETTINGS, auth)).json();
   check('Reset für die Prüfung wieder eingeschaltet', saved.Success === true, saved.Message);
 
   const before = await resetMails();
@@ -89,6 +154,9 @@ try {
   await sleep(5000);
   const after = await resetMails();
   check('Höchstens ein Reset-Link je Konto in 5 Minuten', again.status === 200 && after === before, `HTTP ${again.status}, ${after} Mail(s)`);
+
+  log('\n## Anmeldeseite\n');
+  await loginDesign(auth);
 
   log('\n## Admin-Seite\n');
   await adminPage();

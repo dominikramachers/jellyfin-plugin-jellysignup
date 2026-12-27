@@ -1,0 +1,14 @@
+/* jellysignup-design: Anmeldeseite als Glas-Karte. Die Variablen --jsu-* setzt LoginButton. */
+#loginPage#loginPage:not(.hide) { display: flex; flex-direction: column; background: linear-gradient(180deg, rgba(8,10,16,.5), rgba(8,10,16,.82)), var(--jsu-splash, none) center / cover no-repeat, #0b0d12 !important; }
+#loginPage#loginPage > .padded-bottom-page { box-sizing: border-box; flex: 0 0 auto; width: calc(100% - 32px) !important; max-width: 440px !important; margin: auto !important; padding: 28px 32px 24px !important; background: rgba(18,18,22,.7); border: 1px solid rgba(255,255,255,.1); border-radius: 22px; box-shadow: 0 24px 60px rgba(0,0,0,.55); -webkit-backdrop-filter: blur(20px) saturate(140%); backdrop-filter: blur(20px) saturate(140%); }
+#loginPage#loginPage > .padded-bottom-page::before { content: var(--jsu-logo-on, none); display: block; height: 84px; margin: 0 0 14px; background: var(--jsu-logo, none) center / contain no-repeat; }
+#loginPage#loginPage .visualLoginForm, #loginPage#loginPage > .padded-bottom-page > form, #loginPage#loginPage .readOnlyContent { max-width: none; }
+#loginPage#loginPage .readOnlyContent { margin-top: 10px !important; }
+#loginPage#loginPage .readOnlyContent > .emby-button:is(.btnQuick, .btnManual) { display: block; flex: 0 0 100%; width: 100% !important; min-height: 44px; margin: 8px 0 0 !important; background: rgba(255,255,255,.04) !important; border: 1px solid rgba(255,255,255,.18) !important; border-radius: 999px; color: #fff !important; }
+/* Jellyfin macht daraus einen Flex-Kasten, der den Hinweis auf Inhaltsbreite zusammenzieht. */
+#loginPage#loginPage .loginDisclaimerContainer { display: block; flex: 0 0 100%; width: 100%; margin: 0; }
+#loginPage#loginPage .loginDisclaimer:not(:empty) { box-sizing: border-box; width: 100%; max-width: none; margin: 18px 0 0; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.1); text-align: center; }
+#loginPage#loginPage .loginDisclaimer div:has(> a[href^="../JellySignup/"]) { margin-top: 10px !important; }
+#loginPage#loginPage .loginDisclaimer a[href="../JellySignup/Signup"] { display: block !important; box-sizing: border-box; width: 100%; margin: 0 !important; padding: 12px !important; line-height: 20px; border-radius: 999px; background: #2870ea !important; color: #fff !important; font-size: 15px; font-weight: 500; text-align: center; text-decoration: none !important; }
+#loginPage#loginPage .loginDisclaimer a[href="../JellySignup/Reset"] { color: #9a9aa3; font-size: 14px; text-decoration: underline; }
+@media (max-width: 420px) { #loginPage#loginPage > .padded-bottom-page { padding: 22px 18px 18px !important; } }

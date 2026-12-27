@@ -164,6 +164,7 @@
                         <div class="js-body">
                             <label class="js-check"><input id="sEnabled" type="checkbox"> Registrierung aktiv (zeigt "Konto erstellen" auf der Anmeldeseite)</label>
                             <label class="js-check"><input id="sReset" type="checkbox"> "Passwort vergessen?" per E-Mail anbieten</label>
+                            <label class="js-check"><input id="sDesign" type="checkbox"> Anmeldeseite als Karte gestalten (Splashscreen als Hintergrund, Logo aus Jellyfin Enhanced)</label>
                             <div class="js-grid" style="margin-top:.9em">
                                 <label>Öffentliche Adresse (https://…)<input id="sPublicUrl" type="text"></label>
                                 <label>Name des Servers in E-Mails<input id="sName" type="text"></label>
@@ -474,7 +475,7 @@
             }
 
             var TEXT = { sPublicUrl: 'PublicUrl', sName: 'ServerDisplayName', sMax: 'MaxOpenRequests', sPrivacy: 'PrivacyNote', sSeerrUrl: 'SeerrUrl', sSeerrPublic: 'SeerrPublicUrl', sHost: 'SmtpHost', sPort: 'SmtpPort', sSecurity: 'SmtpSecurity', sUser: 'SmtpUser', sFrom: 'SmtpFrom', sSender: 'SmtpSenderName', sWelcome: 'WelcomeText', sAdmins: 'AdminEmails' };
-            var CHECK = { sEnabled: 'Enabled', sReset: 'ResetEnabled', sPush: 'NotifyPush', sNotifyMail: 'NotifyEmail' };
+            var CHECK = { sEnabled: 'Enabled', sReset: 'ResetEnabled', sDesign: 'LoginDesign', sPush: 'NotifyPush', sNotifyMail: 'NotifyEmail' };
             var SECRET = { sSeerrKey: ['SeerrApiKey', 'HasSeerrApiKey'], sPass: ['SmtpPassword', 'HasSmtpPassword'], sHook: ['WebhookUrl', 'HasWebhookUrl'] };
             function tag(id, text, kind) { $(id).textContent = text; $(id).className = 'js-tag' + (kind ? ' ' + kind : ''); }
             // Stand auf einen Blick: Zeile unter der Überschrift und Marken an den Abschnitten.

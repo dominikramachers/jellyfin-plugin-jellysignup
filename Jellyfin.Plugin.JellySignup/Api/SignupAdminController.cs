@@ -12,6 +12,8 @@ public sealed class SettingsDto
 {
     public bool Enabled { get; set; }
     public bool ResetEnabled { get; set; }
+    /// <summary>Fehlt der Wert, bleibt die gespeicherte Einstellung.</summary>
+    public bool? LoginDesign { get; set; }
     public string? PublicUrl { get; set; }
     public string? ServerDisplayName { get; set; }
     public string? SeerrUrl { get; set; }
@@ -265,6 +267,7 @@ public class SignupAdminController : ControllerBase
         {
             Enabled = c.RegistrationEnabled,
             ResetEnabled = c.ResetEnabled,
+            LoginDesign = c.LoginDesign,
             PublicUrl = c.PublicUrl,
             ServerDisplayName = c.ServerDisplayName,
             SeerrUrl = c.SeerrUrl,
@@ -327,6 +330,7 @@ public class SignupAdminController : ControllerBase
         c.WelcomeText = dto.WelcomeText == PluginConfiguration.DefaultWelcomeText ? string.Empty : dto.WelcomeText?.Trim() ?? string.Empty;
         c.PrivacyNote = dto.PrivacyNote?.Trim() ?? string.Empty;
         c.MaxOpenRequests = dto.MaxOpenRequests is > 0 and <= 500 ? dto.MaxOpenRequests : 25;
+        c.LoginDesign = dto.LoginDesign ?? c.LoginDesign;
 
         // Leere Geheimnis-Felder lassen den gespeicherten Wert stehen.
         _secrets.Update(s =>
@@ -351,7 +355,7 @@ public class SignupAdminController : ControllerBase
         c.RegistrationEnabled = dto.Enabled && complete;
         c.ResetEnabled = dto.ResetEnabled && complete;
         plugin.SaveConfiguration();
-        _button.Sync(c.RegistrationEnabled, c.ResetEnabled);
+        _button.Sync(c);
 
         return Ok((dto.Enabled || dto.ResetEnabled) && !complete
             ? new ActionReply(false, "Gespeichert, aber nicht aktiviert: Öffentliche Adresse, SMTP-Server und Absender fehlen noch.")
