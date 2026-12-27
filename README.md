@@ -19,6 +19,7 @@
 ## Funktionen
 
 - **"Konto erstellen"** auf der Anmeldeseite. Benutzername, E-Mail und Passwort legt die Person selbst fest.
+- **Schönere Anmeldeseite:** Glas-Karte mit deinem Splashscreen als Hintergrund und dem Logo aus Jellyfin Enhanced (falls dort eines hochgeladen ist). Abschaltbar unter *Einstellungen → Allgemein*.
 - **Sieht aus wie deine Anmeldeseite:** Registrierung, Bestätigung und Passwort-Reset übernehmen automatisch das aktive Theme (Theme-Plugins, eigenes CSS).
 - **Nichts ohne dich:** Einladungscode, Bestätigung der E-Mail-Adresse, dann deine Genehmigung. Vorher gibt es kein Konto.
 - **Rechte-Profile:** Rechte eines Vorlage-Nutzers, Seerr-Rechte und Kontingente, Eintrag im Zahlungsstatus.
@@ -93,7 +94,7 @@ Webhook-Adresse im Plugin: `https://<dein-home-assistant>/api/webhook/<webhook_i
 
 ## Sicherheit
 
-- Ohne Anmeldung erreichbar sind nur die drei Formulare und ihre Schnittstellen.
+- Ohne Anmeldung erreichbar sind nur die drei Formulare mit ihren Schnittstellen und das Logo der Anmeldeseite (fester Dateipfad).
 - Passwörter werden sofort mit Jellyfins Verfahren gehasht; der Hash wird nach der Entscheidung gelöscht.
 - Codes und Links sind zufällig, nur als Hash gespeichert, befristet und begrenzt nutzbar.
 - Limits je Besucheradresse (IPv6 je /64-Netz), höchstens ein Reset-Link je Konto in 5 Minuten.
@@ -107,7 +108,7 @@ Webhook-Adresse im Plugin: `https://<dein-home-assistant>/api/webhook/<webhook_i
 - TV-Apps und manche Handy-Apps zeigen den Button nicht. Dort hilft der Einladungslink im Browser.
 - Wer einen gültigen Einladungscode hat, erfährt, ob ein Benutzername schon vergeben ist.
 - Zahlungsstatus wird von der Admin-Seite angelegt, also nur, wenn dort genehmigt wird.
-- Vor dem Deinstallieren *Registrierung aktiv* und *Passwort vergessen* ausschalten, damit Button und Link verschwinden.
+- Vor dem Deinstallieren *Registrierung aktiv*, *Passwort vergessen* und das Design der Anmeldeseite ausschalten, damit Button, Link und Gestaltung verschwinden.
 
 ## Entwicklung
 
