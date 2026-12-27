@@ -1,0 +1,16 @@
+[18:23:09.009] [INF] [10] Emby.Server.Implementations.Plugins.PluginManager: Loaded assembly MailKit, Version=4.18.0.0, Culture=neutral, PublicKeyToken=4e064fe7c44a8f1b from /config/plugins/JellySignup_0.0.0.0/MailKit.dll
+[18:23:09.017] [INF] [10] Emby.Server.Implementations.Plugins.PluginManager: Loaded assembly MimeKit, Version=4.18.0.0, Culture=neutral, PublicKeyToken=bede1c8a46c66814 from /config/plugins/JellySignup_0.0.0.0/MimeKit.dll
+[18:23:09.019] [INF] [10] Emby.Server.Implementations.Plugins.PluginManager: Loaded assembly Jellyfin.Plugin.JellySignup, Version=0.0.6.0, Culture=neutral, PublicKeyToken=null from /config/plugins/JellySignup_0.0.0.0/Jellyfin.Plugin.JellySignup.dll
+[18:23:09.041] [INF] [10] Emby.Server.Implementations.Plugins.PluginManager: Loaded assembly BouncyCastle.Cryptography, Version=2.0.0.0, Culture=neutral, PublicKeyToken=072edcf4a5328938 from /config/plugins/JellySignup_0.0.0.0/BouncyCastle.Cryptography.dll
+[18:23:10.888] [INF] [10] Emby.Server.Implementations.Plugins.PluginManager: Loaded plugin: JellySignup 0.0.6.0
+[18:23:11.629] [INF] [4] Jellyfin.Plugin.JellySignup.Services.ClientScriptRegistration: JellySignup: Skript bei File Transformation registriert
+[18:23:46.990] [INF] [7] Emby.Server.Implementations.Plugins.PluginManager: Loaded assembly MailKit, Version=4.18.0.0, Culture=neutral, PublicKeyToken=4e064fe7c44a8f1b from /config/plugins/JellySignup_0.0.0.0/MailKit.dll
+[18:23:46.996] [INF] [7] Emby.Server.Implementations.Plugins.PluginManager: Loaded assembly MimeKit, Version=4.18.0.0, Culture=neutral, PublicKeyToken=bede1c8a46c66814 from /config/plugins/JellySignup_0.0.0.0/MimeKit.dll
+[18:23:46.997] [INF] [7] Emby.Server.Implementations.Plugins.PluginManager: Loaded assembly Jellyfin.Plugin.JellySignup, Version=0.0.6.0, Culture=neutral, PublicKeyToken=null from /config/plugins/JellySignup_0.0.0.0/Jellyfin.Plugin.JellySignup.dll
+[18:23:47.014] [INF] [7] Emby.Server.Implementations.Plugins.PluginManager: Loaded assembly BouncyCastle.Cryptography, Version=2.0.0.0, Culture=neutral, PublicKeyToken=072edcf4a5328938 from /config/plugins/JellySignup_0.0.0.0/BouncyCastle.Cryptography.dll
+[18:23:47.230] [INF] [7] Emby.Server.Implementations.Plugins.PluginManager: Loaded plugin: JellySignup 0.0.6.0
+[18:23:47.638] [INF] [13] Jellyfin.Plugin.JellySignup.Services.ClientScriptRegistration: JellySignup: Skript bei File Transformation registriert
+[18:23:52.586] [INF] [9] Jellyfin.Server.Implementations.Users.UserManager: Authentication request for jellysignup-test-ed4a864d has succeeded.
+[18:24:16.088] [ERR] [10] Jellyfin.Api.Middleware.ExceptionMiddleware: Error processing request: Invalid username or password entered. URL POST /Users/AuthenticateByName.
+[18:24:48.823] [ERR] [13] Jellyfin.Api.Middleware.ExceptionMiddleware: Error processing request: Invalid username or password entered. URL POST /Users/AuthenticateByName.
+[18:24:58.346] [ERR] [20] Jellyfin.Api.Middleware.ExceptionMiddleware: Error processing request: Invalid username or password entered. URL POST /Users/AuthenticateByName.
