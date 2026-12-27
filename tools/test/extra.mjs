@@ -25,6 +25,11 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const send = (url, method, body, headers = {}) => fetch(url, { method, headers: { 'Content-Type': 'application/json', Authorization: CLIENT, ...headers }, body: JSON.stringify(body) });
 const resetMails = async () => ((await (await fetch(`${MAIL}/api/v1/messages?limit=100`)).json()).messages ?? [])
   .filter((m) => m.Subject.includes('zurücksetzen') && m.To.some((t) => t.Address === 'max@test.local')).length;
+// Höhen aller sichtbaren Eingabefelder (ohne Ankreuzfelder und Textbereiche).
+const fieldHeights = (page) => page.evaluate(() => [...document.querySelectorAll('#loginPage input.emby-input')]
+  .filter((n) => n.getClientRects().length)
+  .map((n) => Math.round(n.getBoundingClientRect().height)));
+const isHigh = (heights) => heights.length > 0 && heights.every((h) => Math.abs(h - 44) <= 2);
 
 // Misst die gestaltete Anmeldeseite an Desktop und Handy und schaltet das Design einmal ab.
 async function loginDesign(auth) {
@@ -71,7 +76,16 @@ async function loginDesign(auth) {
       check(`${label}: "Passwort vergessen" genau einmal`, m.forgot === 1 && m.own, `${m.forgot}-mal sichtbar`);
       check(`${label}: "Konto erstellen" so breit wie "Einloggen"`, m.submit > 0 && Math.abs(m.signup - m.submit) <= 2, `${m.signup} / ${m.submit} px`);
       check(`${label}: Quick Connect so breit wie "Einloggen"`, m.quick === 0 || Math.abs(m.quick - m.submit) <= 2, `${m.quick} / ${m.submit} px`);
+      const loginFields = await fieldHeights(p);
+      check(`${label}: Felder der Anmeldung 44 px hoch`, isHigh(loginFields), `${loginFields.join(', ')} px`);
       await p.screenshot({ path: `${OUT}/${shot}.png`, fullPage: true });
+
+      const s = await context.newPage();
+      await s.goto(`${JF}/JellySignup/Signup`);
+      await s.waitForSelector('html[data-jsu-theme="login"]', { timeout: 30000 });
+      await sleep(1000);
+      const signupFields = await fieldHeights(s);
+      check(`${label}: Felder der Registrierung 44 px hoch`, isHigh(signupFields), `${signupFields.join(', ')} px`);
       await context.close();
     }
   } finally {
