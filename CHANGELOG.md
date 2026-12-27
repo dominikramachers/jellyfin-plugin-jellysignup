@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.0.5
+
 - **Nachrichtenfeld** für die Admins im Registrierungsformular ist höher.
 - **Favicon** aus Jellyfin Enhanced erscheint auch auf Registrierungs-, Bestätigungs- und Reset-Seite.
 

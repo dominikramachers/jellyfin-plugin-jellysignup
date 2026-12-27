@@ -9,6 +9,14 @@
     "imageUrl": "https://cdn.jsdelivr.net/gh/dominikramachers/jellyfin-plugin-jellysignup@main/assets/cover.svg",
     "versions": [
       {
+        "version": "0.0.5.0",
+        "changelog": "Nachrichtenfeld für die Admins im Registrierungsformular ist höher. Favicon aus Jellyfin Enhanced erscheint auch auf Registrierungs-, Bestätigungs- und Reset-Seite.",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/dominikramachers/jellyfin-plugin-jellysignup/releases/download/v0.0.5/Jellyfin.Plugin.JellySignup_0.0.5.0.zip",
+        "checksum": "46905dfc028861f0c63a6d80bb627471",
+        "timestamp": "2026-12-27T17:02:40Z"
+      },
+      {
         "version": "0.0.4.0",
         "changelog": "Behoben: Mit SleekFin waren die Eingabefelder auf Anmelde-, Registrierungs- und Reset-Seite nur 26 px hoch. Behoben: Das Plugin-Bild in Jellyfin war zu groß und oben und unten abgeschnitten.",
         "targetAbi": "12.0.0.0",
