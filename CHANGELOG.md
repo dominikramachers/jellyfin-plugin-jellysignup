@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Nachrichtenfeld** für die Admins im Registrierungsformular ist höher.
+- **Favicon** aus Jellyfin Enhanced erscheint auch auf Registrierungs-, Bestätigungs- und Reset-Seite.
+
 ## 0.0.4
 
 - **Behoben**: Mit SleekFin waren die Eingabefelder auf Anmelde-, Registrierungs- und Reset-Seite nur 26 px hoch.
